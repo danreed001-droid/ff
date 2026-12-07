@@ -1,0 +1,1580 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <base target="_top">
+  <meta charset="utf-8">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.8.5/d3.min.js"></script>
+  <style>
+    :root {
+      --bg: #0d1712;
+      --panel: #000000;
+      --panel-border: #262a34;
+      --text: #e8eaed;
+      --muted: #9aa0ac;
+      --accent: #5b8def;
+      --accent-2: #f2994a;
+      --good: #3ec97c;
+      --bad: #f25c5c;
+    }
+    * { box-sizing: border-box; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      margin: 0;
+      padding: 0;
+    }
+    h1 { font-size: 18px; font-weight: 600; margin: 0 0 4px; }
+    .subtitle { color: var(--muted); font-size: 12px; margin-bottom: 16px; }
+
+    .layout { display: flex; align-items: flex-start; min-height: 100vh; }
+    .sidebar {
+      width: 300px;
+      flex-shrink: 0;
+      position: sticky;
+      top: 0;
+      align-self: flex-start;
+      height: 100vh;
+      overflow-y: auto;
+      box-sizing: border-box;
+      padding: 20px 16px 40px;
+      background: var(--panel);
+      border-right: 1px solid var(--panel-border);
+    }
+    .main-content {
+      flex: 1;
+      min-width: 0;
+      box-sizing: border-box;
+      padding: 20px 20px 40px;
+    }
+    .sidebar .filters {
+      display: flex;
+      flex-direction: column;
+      align-items: stretch;
+      background: transparent;
+      border: none;
+      padding: 0;
+      margin-bottom: 20px;
+    }
+    .sidebar .filters .filter-group { width: 100%; }
+    .sidebar .filters input { width: 100%; }
+    .sidebar .filters button { width: 100%; margin-top: 4px; }
+    .sidebar .filters select { width: 100%; }
+
+    .filters {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: flex-end;
+      background: var(--panel);
+      border: 1px solid var(--panel-border);
+      border-radius: 10px;
+      padding: 14px;
+      margin-bottom: 18px;
+    }
+    .filter-group { display: flex; flex-direction: column; gap: 4px; }
+    .filter-group label { font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: .04em; }
+    select, input, button {
+      background: #1f232c;
+      color: var(--text);
+      border: 1px solid var(--panel-border);
+      border-radius: 6px;
+      padding: 7px 10px;
+      font-size: 13px;
+    }
+    select { min-width: 150px; }
+    input[type=number] { width: 80px; }
+    .btn-primary {
+      background: var(--accent);
+      border: none;
+      color: white;
+      font-weight: 600;
+      cursor: pointer;
+      padding: 8px 16px;
+    }
+    .btn-primary:hover { opacity: .9; }
+    .btn-secondary {
+      background: transparent;
+      border: 1px solid var(--panel-border);
+      cursor: pointer;
+      color: var(--text);
+    }
+    .chip {
+      background: #1f232c;
+      border: 1px solid var(--panel-border);
+      border-radius: 999px;
+      padding: 5px 12px;
+      font-size: 12px;
+      cursor: pointer;
+      color: var(--text);
+    }
+    .chip:hover { border-color: var(--accent); }
+    .chip.active { background: var(--accent); border-color: var(--accent); color: white; font-weight: 600; }
+
+    .kpi-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-bottom: 18px; }
+    .kpi-card {
+      background: var(--panel);
+      border: 1px solid var(--panel-border);
+      border-radius: 10px;
+      padding: 12px 14px;
+    }
+    .kpi-card .label { font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: .03em; }
+    .kpi-card .value { font-size: 20px; font-weight: 700; margin-top: 4px; }
+    .kpi-card .delta { font-size: 11px; margin-top: 3px; }
+    .delta.up { color: var(--good); }
+    .delta.down { color: var(--bad); }
+
+    .charts-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-bottom: 18px; }
+    .chart-panel {
+      background: var(--panel);
+      border: 1px solid var(--panel-border);
+      border-radius: 10px;
+      padding: 14px;
+    }
+    .chart-panel h3 { margin: 0 0 4px; font-size: 16px; font-weight: 700; color: var(--text); letter-spacing: -.01em; }
+    .chart-desc { font-size: 12px; color: var(--muted); margin: 0 0 12px; line-height: 1.4; }
+    .treemap { position: relative; width: 100%; height: 260px; background: #14161c; border-radius: 6px; overflow: hidden; }
+    .treemap-nested { height: 380px; }
+    .treemap-cell {
+      position: absolute; box-sizing: border-box; border: 1px solid rgba(15,17,21,.6);
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      text-align: center; overflow: hidden; padding: 2px; color: #0f1115; font-weight: 700;
+    }
+    .treemap-cell .tm-label { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 100%; }
+    .treemap-cell .tm-pct { font-weight: 600; opacity: .85; }
+    .treemap-group-box {
+      position: absolute; box-sizing: border-box; border: 1px solid rgba(232,234,237,.35);
+      border-radius: 4px; pointer-events: none;
+    }
+    .treemap-group-label {
+      position: absolute; box-sizing: border-box; font-size: 11px; font-weight: 700;
+      color: var(--text); overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+      padding: 2px 4px; pointer-events: none;
+    }
+    .chart-panel.full { grid-column: 1 / -1; }
+    canvas { max-height: 260px; }
+
+    .report-panel {
+      background: var(--panel);
+      border: 1px solid var(--panel-border);
+      border-radius: 10px;
+      padding: 14px;
+    }
+    .report-panel h3 { margin: 0 0 10px; font-size: 13px; font-weight: 600; color: var(--muted); }
+    #reportText {
+      white-space: pre-wrap;
+      font-size: 13px;
+      line-height: 1.5;
+      background: #1f232c;
+      border-radius: 8px;
+      padding: 12px;
+      min-height: 60px;
+    }
+    .spinner { display: none; font-size: 12px; color: var(--muted); margin-left: 8px; }
+    .doc-link { display: inline-block; margin-top: 8px; color: var(--accent); font-size: 12px; }
+    .loading-overlay {
+      position: fixed; inset: 0; background: rgba(15,17,21,.85);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 14px; color: var(--muted); z-index: 999;
+    }
+  </style>
+</head>
+<body>
+
+  <div id="loadingOverlay" class="loading-overlay">Loading dashboard…</div>
+  <div class="layout">
+    <aside class="sidebar">
+
+
+  <h1>Marketing &amp; Revenue Dashboard</h1>
+  <div class="subtitle" id="lastBuilt"></div>
+
+  <div class="filters" style="padding:10px 14px;">
+    <a class="btn-secondary" href="javascript:void(0)" onclick="openDashboardV2()"
+       style="display:block;box-sizing:border-box;width:100%;text-align:center;text-decoration:none;padding:8px 16px;border-radius:4px;">
+      Open Dashboard V2 (Interactive) &rarr;
+    </a>
+  </div>
+
+  <div class="filters">
+    <div class="filter-group">
+      <label>Week from</label>
+      <input type="number" id="fMinWeek" placeholder="min">
+    </div>
+    <div class="filter-group">
+      <label>Week to</label>
+      <input type="number" id="fMaxWeek" placeholder="max">
+    </div>
+    <button class="btn-primary" onclick="applyFilters()">Apply</button>
+    <button class="btn-secondary" onclick="clearFilters()">Clear all</button>
+    <button class="btn-secondary" onclick="rebuildData()">Rebuild data</button>
+  </div>
+
+  <div class="filters" style="padding:10px 14px;">
+    <div class="filter-group" style="flex:1;">
+      <label>Brand (click to toggle, multi-select — filters the whole report)</label>
+      <div id="brandChips" style="display:flex; flex-wrap:wrap; gap:6px; margin-top:4px;"></div>
+    </div>
+  </div>
+
+  <div class="filters" style="padding:10px 14px;">
+    <div class="filter-group" style="flex:1;">
+      <label>Channel (click to toggle, multi-select — filters the whole report)</label>
+      <div id="channelChips" style="display:flex; flex-wrap:wrap; gap:6px; margin-top:4px;"></div>
+    </div>
+  </div>
+
+  <div class="filters" style="padding:10px 14px;">
+    <div class="filter-group" style="flex:1;">
+      <label>Segment (click to toggle, multi-select — filters the whole report)</label>
+      <div id="segmentChips" style="display:flex; flex-wrap:wrap; gap:6px; margin-top:4px;"></div>
+    </div>
+  </div>
+
+  <div class="filters" style="padding:10px 14px;">
+    <div class="filter-group" style="flex:1;">
+      <label>Top Product (narrows the Top Products table only)</label>
+      <select id="productFilter" onchange="onProductFilterChange()">
+        <option value="">All Products</option>
+      </select>
+    </div>
+  </div>
+
+      </aside>
+    <main class="main-content">
+<div class="kpi-row" id="kpiRow"></div>
+
+  <div class="chart-panel full" style="margin-bottom:18px;">
+    <h3 style="margin-bottom:2px;">Trend Lines</h3>
+    <div style="font-size:11px; color:var(--muted); margin-bottom:10px;">Always shows the most recent weeks of actual data — NOT affected by the Week from/to filter above, only by Brand/Segment/Channel. Revenue, Margin, and FTP exclude the current (still-accumulating) week; Paid Media and ROAS include it.</div>
+    <div class="charts-grid" style="margin-bottom:0;">
+      <div class="chart-panel">
+        <h3>Revenue Trend — Last 6 Weeks (vs PY)</h3>
+        <div class="chart-desc">Weekly revenue for the 6 most recent complete weeks, compared to the same weeks last year.</div>
+        <canvas id="revenueChart"></canvas>
+      </div>
+      <div class="chart-panel">
+        <h3>Margin Trend — Last 6 Weeks (vs PY)</h3>
+        <div class="chart-desc">Weekly gross margin dollars for the 6 most recent complete weeks vs last year.</div>
+        <canvas id="marginTrendChart"></canvas>
+      </div>
+      <div class="chart-panel">
+        <h3>FTP Revenue Trend — Last 6 Weeks (vs PY)</h3>
+        <div class="chart-desc">Weekly first-time-purchase revenue for the 6 most recent complete weeks vs last year.</div>
+        <canvas id="ftpTrendChart"></canvas>
+      </div>
+      <div class="chart-panel">
+        <h3 id="mediaChartTitle">Paid Media Spend Trend — Last 8 Weeks (vs PY)</h3>
+        <div class="chart-desc" id="mediaChartDesc">Weekly paid media cost (Total Site channel) for the 8 most recent weeks, including the current week, vs last year.</div>
+        <canvas id="mediaChart"></canvas>
+      </div>
+      <div class="chart-panel">
+        <h3 id="clicksChartTitle">Paid Media Clicks Trend — Last 8 Weeks (vs PY)</h3>
+        <div class="chart-desc" id="clicksChartDesc">Weekly paid media clicks for the 8 most recent weeks, including the current week, vs last year.</div>
+        <canvas id="clicksChart"></canvas>
+      </div>
+      <div class="chart-panel">
+        <h3 id="cpcChartTitle">Paid Media CPC Trend — Last 8 Weeks (vs PY) — Cost ÷ Clicks</h3>
+        <div class="chart-desc" id="cpcChartDesc">Weekly average cost-per-click (cost ÷ clicks) for the 8 most recent weeks, including the current week, vs last year.</div>
+        <canvas id="cpcChart"></canvas>
+      </div>
+      <div class="chart-panel">
+        <h3 id="roasChartTitle">ROAS Trend — Last 8 Weeks (vs PY) — Revenue ÷ Cost</h3>
+        <div class="chart-desc" id="roasChartDesc">Weekly return on ad spend (channel-attributed revenue ÷ cost, from segment doc) for the 8 most recent weeks, including the current week, vs last year.</div>
+        <canvas id="roasTrendChart"></canvas>
+      </div>
+    </div>
+  </div>
+
+  <div class="charts-grid">
+    <div class="chart-panel full">
+      <h3 style="margin-bottom:2px;">YoY Performance Heatmaps</h3>
+      <div class="chart-desc">Box size = 2026 revenue (bigger box = bigger segment/product type). Box color = YoY % change of the labeled metric — bright green is the strongest growth, bright red is the steepest decline, gray is roughly flat. Filterable by Brand and Channel above (defaults to Total Site if no channel selected).</div>
+      <div style="font-size:12px; color:var(--muted); margin:10px 0 6px; font-weight:600;">By Segment</div>
+      <div style="display:grid; grid-template-columns:1fr 1fr 1fr; gap:14px; margin-bottom:16px;">
+        <div><div style="font-size:12px; color:var(--muted); margin-bottom:6px;">Revenue YoY</div><div id="segmentRevenueTreemap" class="treemap"></div></div>
+        <div><div style="font-size:12px; color:var(--muted); margin-bottom:6px;">FTP Revenue YoY</div><div id="segmentFtpTreemap" class="treemap"></div></div>
+        <div><div style="font-size:12px; color:var(--muted); margin-bottom:6px;">Margin YoY</div><div id="segmentMarginTreemap" class="treemap"></div></div>
+      </div>
+      <div style="font-size:12px; color:var(--muted); margin:10px 0 6px; font-weight:600;">By Level 2 (Product Type), grouped by Segment</div>
+      <div style="display:grid; grid-template-columns:1fr 1fr 1fr; gap:14px;">
+        <div><div style="font-size:12px; color:var(--muted); margin-bottom:6px;">Revenue YoY</div><div id="level2RevenueTreemap" class="treemap treemap-nested"></div></div>
+        <div><div style="font-size:12px; color:var(--muted); margin-bottom:6px;">FTP Revenue YoY</div><div id="level2FtpTreemap" class="treemap treemap-nested"></div></div>
+        <div><div style="font-size:12px; color:var(--muted); margin-bottom:6px;">Margin YoY</div><div id="level2MarginTreemap" class="treemap treemap-nested"></div></div>
+      </div>
+      <div style="font-size:12px; color:var(--muted); margin:16px 0 6px; font-weight:600;">By Vendor Brand — from "raw" tab's BRAND column, top 30 by revenue</div>
+      <div style="display:grid; grid-template-columns:1fr 1fr 1fr; gap:14px;">
+        <div><div style="font-size:12px; color:var(--muted); margin-bottom:6px;">Revenue YoY</div><div id="vendorBrandRevenueTreemap" class="treemap"></div></div>
+        <div><div style="font-size:12px; color:var(--muted); margin-bottom:6px;">FTP Revenue YoY</div><div id="vendorBrandFtpTreemap" class="treemap"></div></div>
+        <div><div style="font-size:12px; color:var(--muted); margin-bottom:6px;">Margin YoY</div><div id="vendorBrandMarginTreemap" class="treemap"></div></div>
+      </div>
+    </div>
+
+    <div class="chart-panel">
+      <h3>Revenue by Segment (vs LY) — all brands combined</h3>
+      <div class="chart-desc">Revenue by segment this year vs last year. Filterable by Brand and Channel above (defaults to Total Site).</div>
+      <canvas id="segmentChart"></canvas>
+    </div>
+    <div class="chart-panel">
+      <h3>Segment YoY % Change</h3>
+      <div class="chart-desc">Percent change in segment revenue vs last year. Green = growth, red = decline. Filterable by Brand and Channel above.</div>
+      <canvas id="segmentYoYChart"></canvas>
+    </div>
+
+    <div class="chart-panel full">
+      <h3 style="margin-bottom:2px;">FTP Revenue by Segment</h3>
+      <div class="chart-desc">FTP (first-time purchase) revenue by segment — shows all segments regardless of the Segment filter. Filterable by Brand and Channel above (defaults to Total Site). Left: this year vs last year. Middle: percent change. Right: raw dollar difference (this year minus last year).</div>
+      <div style="display:grid; grid-template-columns:1fr 1fr 1fr; gap:14px;">
+        <div><div style="font-size:12px; color:var(--muted); margin-bottom:6px;">FTP Revenue (vs LY)</div><canvas id="segmentFtpChart"></canvas></div>
+        <div><div style="font-size:12px; color:var(--muted); margin-bottom:6px;">YoY % Change</div><canvas id="segmentFtpYoYChart"></canvas></div>
+        <div><div style="font-size:12px; color:var(--muted); margin-bottom:6px;">Raw $ Difference (this year − LY)</div><canvas id="segmentFtpDiffChart"></canvas></div>
+      </div>
+    </div>
+
+    <div class="chart-panel">
+      <h3>Revenue by Brand (vs LY)</h3>
+      <div class="chart-desc">Revenue by business brand group (Site A/Site B/Site C Online) this year vs last year.</div>
+      <canvas id="brandChart"></canvas>
+    </div>
+    <div class="chart-panel">
+      <h3>Brand YoY % Change</h3>
+      <div class="chart-desc">Percent change in brand revenue vs last year.</div>
+      <canvas id="brandYoYChart"></canvas>
+    </div>
+
+    <div class="chart-panel">
+      <h3>Level 2: Revenue by Product Type (vs PY) — filtered by Segment</h3>
+      <div class="chart-desc">Revenue by second-level product type this year vs last year, narrowed by the Segment filter. Filterable by Channel above.</div>
+      <canvas id="level2Chart"></canvas>
+    </div>
+    <div class="chart-panel">
+      <h3>Level 2 YoY % Change</h3>
+      <div class="chart-desc">Percent change in product-type revenue vs last year. Filterable by Channel above.</div>
+      <canvas id="level2YoYChart"></canvas>
+    </div>
+
+    <div class="chart-panel">
+      <h3>Level 2: Revenue Share This Year</h3>
+      <div class="chart-desc">How this year's revenue splits across product types. Filterable by Channel above.</div>
+      <canvas id="level2PieChart"></canvas>
+    </div>
+    <div class="chart-panel">
+      <h3>Level 2: FTP Revenue Share This Year</h3>
+      <div class="chart-desc">How this year's FTP revenue splits across product types. Filterable by Channel above.</div>
+      <canvas id="level2FtpPieChart"></canvas>
+    </div>
+
+    <div class="chart-panel full">
+      <h3>Level 2: FTP Revenue Growth — Raw $ Difference</h3>
+      <div class="chart-desc">FTP revenue this year minus FTP revenue last year, by product type — actual dollars, not a percentage. Green = grew, red = declined. Filterable by Channel above.</div>
+      <canvas id="level2FtpDiffChart"></canvas>
+    </div>
+
+    <div class="chart-panel full">
+      <h3>Vendor Brand Revenue (vs PY, with YoY % line) — from "raw" tab's BRAND column</h3>
+      <div class="chart-desc">Revenue by manufacturer/vendor brand (e.g. Northpeak, Torque Labs) — not the same as Business Brand Group. Bars show $ this year vs last year; the line shows YoY % on the right axis. Filterable by Channel above.</div>
+      <canvas id="vendorBrandChart"></canvas>
+    </div>
+    <div class="chart-panel full">
+      <h3>Vendor Brand YoY % Change — from "raw" tab's BRAND column</h3>
+      <div class="chart-desc">Percent revenue change vs last year, by manufacturer brand. Filterable by Channel above.</div>
+      <canvas id="vendorBrandYoYChart"></canvas>
+    </div>
+
+    <div class="chart-panel full">
+      <h3 style="margin-bottom:2px;">Channel Performance vs Total Site — by Segment</h3>
+      <div style="font-size:11px; color:var(--muted); margin-bottom:10px;">Ignores the Segment filter (always shows all segments). Selecting only Non-Branded Paid Search or only CSE in the Channel filter narrows this section to that one; selecting both (or neither) shows both. Bottom row: the difference between the channel's YoY% and Total Site's YoY% — green means that channel is outperforming the overall site, red means it's lagging.</div>
+      <div style="display:grid; grid-template-columns:1fr 1fr; gap:14px;">
+        <div data-chgroup="Non-Branded Paid Search"><div style="font-size:12px; color:var(--muted); margin-bottom:6px;">Total Site vs Non-Branded Paid Search</div><canvas id="segmentVsNbpsChart"></canvas></div>
+        <div data-chgroup="CSE"><div style="font-size:12px; color:var(--muted); margin-bottom:6px;">Total Site vs CSE</div><canvas id="segmentVsCseChart"></canvas></div>
+        <div data-chgroup="Non-Branded Paid Search"><div style="font-size:12px; color:var(--muted); margin-bottom:6px;">Non-Branded Paid Search − Total Site (difference)</div><canvas id="segmentDiffNbpsChart"></canvas></div>
+        <div data-chgroup="CSE"><div style="font-size:12px; color:var(--muted); margin-bottom:6px;">CSE − Total Site (difference)</div><canvas id="segmentDiffCseChart"></canvas></div>
+      </div>
+    </div>
+
+    <div class="chart-panel full">
+      <h3 style="margin-bottom:2px;">Channel Performance vs Total Site — by Product Type (Level 2)</h3>
+      <div style="font-size:11px; color:var(--muted); margin-bottom:10px;">Ignores the Segment filter. Selecting only Non-Branded Paid Search or only CSE in the Channel filter narrows this section to that one; selecting both (or neither) shows both. Bottom row: the difference between the channel's YoY% and Total Site's YoY% — green means outperforming the overall site, red means lagging.</div>
+      <div style="display:grid; grid-template-columns:1fr 1fr; gap:14px;">
+        <div data-chgroup="Non-Branded Paid Search"><div style="font-size:12px; color:var(--muted); margin-bottom:6px;">Total Site vs Non-Branded Paid Search</div><canvas id="level2VsNbpsChart"></canvas></div>
+        <div data-chgroup="CSE"><div style="font-size:12px; color:var(--muted); margin-bottom:6px;">Total Site vs CSE</div><canvas id="level2VsCseChart"></canvas></div>
+        <div data-chgroup="Non-Branded Paid Search"><div style="font-size:12px; color:var(--muted); margin-bottom:6px;">Non-Branded Paid Search − Total Site (difference)</div><canvas id="level2DiffNbpsChart"></canvas></div>
+        <div data-chgroup="CSE"><div style="font-size:12px; color:var(--muted); margin-bottom:6px;">CSE − Total Site (difference)</div><canvas id="level2DiffCseChart"></canvas></div>
+      </div>
+    </div>
+
+    <div class="chart-panel full">
+      <h3 style="margin-bottom:2px;">Channel Performance vs Total Site — by Vendor Brand</h3>
+      <div style="font-size:11px; color:var(--muted); margin-bottom:10px;">Ignores the Segment filter. Selecting only Non-Branded Paid Search or only CSE in the Channel filter narrows this section to that one; selecting both (or neither) shows both. Bottom row: the difference between the channel's YoY% and Total Site's YoY% — green means outperforming the overall site, red means lagging.</div>
+      <div style="display:grid; grid-template-columns:1fr 1fr; gap:14px;">
+        <div data-chgroup="CSE"><div style="font-size:12px; color:var(--muted); margin-bottom:6px;">Total Site vs CSE</div><canvas id="vendorBrandVsCseChart"></canvas></div>
+        <div data-chgroup="Non-Branded Paid Search"><div style="font-size:12px; color:var(--muted); margin-bottom:6px;">Total Site vs Non-Branded Paid Search</div><canvas id="vendorBrandVsNbpsChart"></canvas></div>
+        <div data-chgroup="CSE"><div style="font-size:12px; color:var(--muted); margin-bottom:6px;">CSE − Total Site (difference)</div><canvas id="vendorBrandDiffCseChart"></canvas></div>
+        <div data-chgroup="Non-Branded Paid Search"><div style="font-size:12px; color:var(--muted); margin-bottom:6px;">Non-Branded Paid Search − Total Site (difference)</div><canvas id="vendorBrandDiffNbpsChart"></canvas></div>
+      </div>
+    </div>
+
+    <div class="chart-panel full">
+      <h3>Top Products</h3>
+      <div class="chart-desc">Top 20 individual products by revenue this year, with YoY change, segment, FTP revenue (with its own YoY), margin (with its own YoY), and orders. Narrow to one product with the Top Product dropdown in the sidebar.</div>
+      <table id="topProductsTable" style="width:100%; border-collapse:collapse; font-size:12px;">
+        <thead>
+          <tr style="text-align:left; color:var(--muted); border-bottom:1px solid var(--panel-border);">
+            <th style="padding:6px 8px;">Product</th>
+            <th style="padding:6px 8px;">Segment</th>
+            <th style="padding:6px 8px;">Revenue</th>
+            <th style="padding:6px 8px;">YoY</th>
+            <th style="padding:6px 8px;">FTP Revenue</th>
+            <th style="padding:6px 8px;">FTP YoY</th>
+            <th style="padding:6px 8px;">Margin</th>
+            <th style="padding:6px 8px;">Margin YoY</th>
+            <th style="padding:6px 8px;">Orders</th>
+          </tr>
+        </thead>
+        <tbody id="topProductsBody"></tbody>
+      </table>
+    </div>
+
+    <div class="chart-panel full">
+      <h3 style="margin:0 0 6px;">Skai Ad Group Movers — Week-over-Week</h3>
+      <div id="skaiMoversTitleWow" style="font-size:11px; color:var(--muted); margin-bottom:8px;"></div>
+      <div style="display:grid; grid-template-columns:1fr 1fr; gap:14px;">
+        <div>
+          <div style="font-size:12px; color:var(--muted); margin-bottom:6px;">Biggest Click Increases</div>
+          <table style="width:100%; border-collapse:collapse; font-size:12px;">
+            <thead>
+              <tr style="text-align:left; color:var(--muted); border-bottom:1px solid var(--panel-border);">
+                <th style="padding:6px 8px;">Ad Group</th>
+                <th style="padding:6px 8px;">Campaign</th>
+                <th style="padding:6px 8px;">Channel</th>
+                <th style="padding:6px 8px;">Clicks</th>
+                <th style="padding:6px 8px;">Δ Clicks</th>
+                <th style="padding:6px 8px;">CPC</th>
+              </tr>
+            </thead>
+            <tbody id="skaiClicksUpBodyWow"></tbody>
+          </table>
+        </div>
+        <div>
+          <div style="font-size:12px; color:var(--muted); margin-bottom:6px;">Biggest CPC Increases</div>
+          <table style="width:100%; border-collapse:collapse; font-size:12px;">
+            <thead>
+              <tr style="text-align:left; color:var(--muted); border-bottom:1px solid var(--panel-border);">
+                <th style="padding:6px 8px;">Ad Group</th>
+                <th style="padding:6px 8px;">Campaign</th>
+                <th style="padding:6px 8px;">Channel</th>
+                <th style="padding:6px 8px;">CPC</th>
+                <th style="padding:6px 8px;">Δ CPC</th>
+                <th style="padding:6px 8px;">Clicks</th>
+              </tr>
+            </thead>
+            <tbody id="skaiCpcUpBodyWow"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <div class="chart-panel full">
+      <h3 style="margin:0 0 6px;">Skai Ad Group Movers — Year-over-Year</h3>
+      <div id="skaiMoversTitleYoy" style="font-size:11px; color:var(--muted); margin-bottom:8px;"></div>
+      <div style="display:grid; grid-template-columns:1fr 1fr; gap:14px;">
+        <div>
+          <div style="font-size:12px; color:var(--muted); margin-bottom:6px;">Biggest Click Increases</div>
+          <table style="width:100%; border-collapse:collapse; font-size:12px;">
+            <thead>
+              <tr style="text-align:left; color:var(--muted); border-bottom:1px solid var(--panel-border);">
+                <th style="padding:6px 8px;">Ad Group</th>
+                <th style="padding:6px 8px;">Campaign</th>
+                <th style="padding:6px 8px;">Channel</th>
+                <th style="padding:6px 8px;">Clicks</th>
+                <th style="padding:6px 8px;">Δ Clicks</th>
+                <th style="padding:6px 8px;">CPC</th>
+              </tr>
+            </thead>
+            <tbody id="skaiClicksUpBodyYoy"></tbody>
+          </table>
+        </div>
+        <div>
+          <div style="font-size:12px; color:var(--muted); margin-bottom:6px;">Biggest CPC Increases</div>
+          <table style="width:100%; border-collapse:collapse; font-size:12px;">
+            <thead>
+              <tr style="text-align:left; color:var(--muted); border-bottom:1px solid var(--panel-border);">
+                <th style="padding:6px 8px;">Ad Group</th>
+                <th style="padding:6px 8px;">Campaign</th>
+                <th style="padding:6px 8px;">Channel</th>
+                <th style="padding:6px 8px;">CPC</th>
+                <th style="padding:6px 8px;">Δ CPC</th>
+                <th style="padding:6px 8px;">Clicks</th>
+              </tr>
+            </thead>
+            <tbody id="skaiCpcUpBodyYoy"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="report-panel">
+    <h3>Summary Report</h3>
+    <button class="btn-primary" onclick="generateReport()">Generate Summary Report</button>
+    <span class="spinner" id="reportSpinner">generating…</span>
+    <div id="reportText">Click "Generate Summary Report" to summarize the currently filtered data.</div>
+    <div id="reportLink"></div>
+  </div>
+
+    </main>
+  </div>
+<script>
+/* Sample-data stand-in for google.script.run: the production page calls Apps Script on the
+   server; this copy answers the same calls locally with generated, illustrative numbers. */
+(function(){
+const C = {"sites": ["Site A Online", "Site B Online", "Site C Online"], "siteW": [0.52, 0.31, 0.17], "siteOff": [2, -1.5, 5], "segs": ["Helmets", "Apparel", "Boots", "Electronics", "Tires", "Parts", "Accessories", "Off-Road", "Heated Gear", "Maintenance"], "segW": {"Helmets": 0.16, "Apparel": 0.22, "Boots": 0.08, "Electronics": 0.09, "Tires": 0.12, "Parts": 0.14, "Accessories": 0.08, "Off-Road": 0.05, "Heated Gear": 0.02, "Maintenance": 0.04}, "segYoy": {"Helmets": 6, "Apparel": 3, "Boots": -4, "Electronics": 14, "Tires": 9, "Parts": -2, "Accessories": 5, "Off-Road": -9, "Heated Gear": 22, "Maintenance": 1}, "segMr": {"Helmets": 0.31, "Apparel": 0.36, "Boots": 0.33, "Electronics": 0.22, "Tires": 0.18, "Parts": 0.29, "Accessories": 0.38, "Off-Road": 0.34, "Heated Gear": 0.3, "Maintenance": 0.27}, "types": [["Helmets", "Full Face", 0.04108, -1.9], ["Helmets", "Modular", 0.03339, -1.9], ["Helmets", "Open Face", 0.05563, 0.7], ["Helmets", "Off-Road Helmets", 0.0299, 9.2], ["Apparel", "Jackets", 0.06462, 1.7], ["Apparel", "Pants", 0.05494, -0.3], ["Apparel", "Gloves", 0.03743, 4.5], ["Apparel", "Base Layers", 0.063, 2.2], ["Boots", "Touring Boots", 0.02179, -7.6], ["Boots", "Race Boots", 0.03532, 1.3], ["Boots", "Riding Shoes", 0.02289, -0.4], ["Electronics", "Communicators", 0.01978, 9.4], ["Electronics", "Cameras", 0.02935, 15.3], ["Electronics", "Navigation", 0.04087, 14.5], ["Tires", "Street Tires", 0.03131, 15.8], ["Tires", "Dual Sport Tires", 0.03561, 13.1], ["Tires", "Tire Tools", 0.05309, 5.2], ["Parts", "Brakes", 0.0409, 6.6], ["Parts", "Exhaust", 0.03111, -8.9], ["Parts", "Suspension", 0.02634, -3.5], ["Parts", "Lighting", 0.04165, 2.6], ["Accessories", "Luggage", 0.01383, -1.3], ["Accessories", "Phone Mounts", 0.03121, 4.8], ["Accessories", "Covers", 0.01903, -3.3], ["Accessories", "Security", 0.01592, 8.0], ["Off-Road", "Jerseys", 0.0118, -4.2], ["Off-Road", "Goggles", 0.01493, -7.7], ["Off-Road", "Protection", 0.02327, -2.2], ["Heated Gear", "Heated Jackets", 0.00796, 18.6], ["Heated Gear", "Heated Gloves", 0.01204, 25.5], ["Maintenance", "Oil & Chemicals", 0.01475, 2.7], ["Maintenance", "Batteries", 0.01158, 2.4], ["Maintenance", "Tools", 0.01367, 0.2]], "vendors": ["Northpeak", "Ironvale", "Vantage Moto", "Ridgeline Gear", "Apex Ride", "Summit Supply", "Coastline Moto", "Torque Labs", "Highmark", "Blue Mesa", "Granite Works", "Redline Supply", "Trailcraft", "Polar Ridge", "Kestrel Gear", "Falcon Moto", "Stonebridge", "Halcyon", "Meridian Moto", "Copperline", "Atlas Ride", "Brightpath", "Cinder Moto", "Driftwood Gear", "Everline", "Graystone", "Harborline", "Juniper Ride"], "vYoy": {"Northpeak": 12.9, "Ironvale": 16.2, "Vantage Moto": 1.2, "Ridgeline Gear": 7.3, "Apex Ride": -12.1, "Summit Supply": 8.4, "Coastline Moto": 6.7, "Torque Labs": 17.8, "Highmark": 12.3, "Blue Mesa": -4.9, "Granite Works": -1.7, "Redline Supply": 7.4, "Trailcraft": -13.3, "Polar Ridge": 0.8, "Kestrel Gear": -8.6, "Falcon Moto": -10.3, "Stonebridge": -12.1, "Halcyon": 10.6, "Meridian Moto": -9.9, "Copperline": -6.1, "Atlas Ride": -1.5, "Brightpath": 13.9, "Cinder Moto": -11.4, "Driftwood Gear": 0.4, "Everline": 3.6, "Graystone": 14.3, "Harborline": 12.2, "Juniper Ride": 13.6}, "products": [["Helmets", "Full Face", "Northpeak", "Northpeak Elite Full Face"], ["Helmets", "Full Face", "Ironvale", "Ironvale Storm Full Face"], ["Helmets", "Modular", "Ridgeline Gear", "Ridgeline Gear Venture Modular"], ["Helmets", "Modular", "Apex Ride", "Apex Ride Storm Modular"], ["Helmets", "Open Face", "Coastline Moto", "Coastline Moto Tour Open Face"], ["Helmets", "Open Face", "Torque Labs", "Torque Labs Sport Open Face"], ["Helmets", "Off-Road Helmets", "Blue Mesa", "Blue Mesa Trail Off-Road Helmet"], ["Helmets", "Off-Road Helmets", "Granite Works", "Granite Works Sport Off-Road Helmet"], ["Apparel", "Jackets", "Trailcraft", "Trailcraft Sport Jacket"], ["Apparel", "Jackets", "Polar Ridge", "Polar Ridge Tour Jacket"], ["Apparel", "Pants", "Falcon Moto", "Falcon Moto Tour Pant"], ["Apparel", "Pants", "Stonebridge", "Stonebridge Pro Pant"], ["Apparel", "Gloves", "Meridian Moto", "Meridian Moto Vector Glove"], ["Apparel", "Gloves", "Copperline", "Copperline Drift Glove"], ["Apparel", "Base Layers", "Brightpath", "Brightpath Sport Base Layer"], ["Apparel", "Base Layers", "Cinder Moto", "Cinder Moto Elite Base Layer"], ["Boots", "Touring Boots", "Everline", "Everline Elite Touring Boot"], ["Boots", "Touring Boots", "Graystone", "Graystone Pro Touring Boot"], ["Boots", "Race Boots", "Juniper Ride", "Juniper Ride Sport Race Boot"], ["Boots", "Race Boots", "Northpeak", "Northpeak Storm Race Boot"], ["Boots", "Riding Shoes", "Vantage Moto", "Vantage Moto Summit Riding Shoe"], ["Boots", "Riding Shoes", "Ridgeline Gear", "Ridgeline Gear Venture Riding Shoe"], ["Electronics", "Communicators", "Summit Supply", "Summit Supply Drift Communicator"], ["Electronics", "Communicators", "Coastline Moto", "Coastline Moto Drift Communicator"], ["Electronics", "Cameras", "Highmark", "Highmark Venture Camera"], ["Electronics", "Cameras", "Blue Mesa", "Blue Mesa Sport Camera"], ["Electronics", "Navigation", "Redline Supply", "Redline Supply Summit Navigation"], ["Electronics", "Navigation", "Trailcraft", "Trailcraft Drift Navigation"], ["Tires", "Street Tires", "Kestrel Gear", "Kestrel Gear Pro Street Tire"], ["Tires", "Street Tires", "Falcon Moto", "Falcon Moto Vector Street Tire"], ["Tires", "Dual Sport Tires", "Halcyon", "Halcyon Summit Dual Sport Tire"], ["Tires", "Dual Sport Tires", "Meridian Moto", "Meridian Moto Storm Dual Sport Tire"], ["Tires", "Tire Tools", "Atlas Ride", "Atlas Ride Storm Tire Tool"], ["Tires", "Tire Tools", "Brightpath", "Brightpath Storm Tire Tool"], ["Parts", "Brakes", "Driftwood Gear", "Driftwood Gear Storm Brake"], ["Parts", "Brakes", "Everline", "Everline Trail Brake"], ["Parts", "Exhaust", "Harborline", "Harborline Vector Exhaust"], ["Parts", "Exhaust", "Juniper Ride", "Juniper Ride Storm Exhaust"], ["Parts", "Suspension", "Ironvale", "Ironvale Pro Suspension"], ["Parts", "Suspension", "Vantage Moto", "Vantage Moto Tour Suspension"], ["Parts", "Lighting", "Apex Ride", "Apex Ride Trail Lighting"], ["Parts", "Lighting", "Summit Supply", "Summit Supply Tour Lighting"], ["Accessories", "Luggage", "Torque Labs", "Torque Labs Vector Luggage"], ["Accessories", "Luggage", "Highmark", "Highmark Sport Luggage"], ["Accessories", "Phone Mounts", "Granite Works", "Granite Works Trail Phone Mount"], ["Accessories", "Phone Mounts", "Redline Supply", "Redline Supply Venture Phone Mount"], ["Accessories", "Covers", "Polar Ridge", "Polar Ridge Drift Cover"], ["Accessories", "Covers", "Kestrel Gear", "Kestrel Gear Pro Cover"], ["Accessories", "Security", "Stonebridge", "Stonebridge Trail Security"], ["Accessories", "Security", "Halcyon", "Halcyon Pro Security"], ["Off-Road", "Jerseys", "Copperline", "Copperline Drift Jersey"], ["Off-Road", "Jerseys", "Atlas Ride", "Atlas Ride Sport Jersey"], ["Off-Road", "Goggles", "Cinder Moto", "Cinder Moto Summit Goggle"], ["Off-Road", "Goggles", "Driftwood Gear", "Driftwood Gear Trail Goggle"], ["Off-Road", "Protection", "Graystone", "Graystone Venture Protection"], ["Off-Road", "Protection", "Harborline", "Harborline Drift Protection"], ["Heated Gear", "Heated Jackets", "Northpeak", "Northpeak Pro Heated Jacket"], ["Heated Gear", "Heated Jackets", "Ironvale", "Ironvale Trail Heated Jacket"], ["Heated Gear", "Heated Gloves", "Ridgeline Gear", "Ridgeline Gear Tour Heated Glove"], ["Heated Gear", "Heated Gloves", "Apex Ride", "Apex Ride Drift Heated Glove"], ["Maintenance", "Oil & Chemicals", "Coastline Moto", "Coastline Moto Storm Oil & Chemical"], ["Maintenance", "Oil & Chemicals", "Torque Labs", "Torque Labs Sport Oil & Chemical"], ["Maintenance", "Batteries", "Blue Mesa", "Blue Mesa Elite Batterie"], ["Maintenance", "Batteries", "Granite Works", "Granite Works Venture Batterie"], ["Maintenance", "Tools", "Trailcraft", "Trailcraft Drift Tool"], ["Maintenance", "Tools", "Polar Ridge", "Polar Ridge Venture Tool"]], "ptVend": {"Full Face": ["Northpeak", "Ironvale"], "Modular": ["Ridgeline Gear", "Apex Ride"], "Open Face": ["Coastline Moto", "Torque Labs"], "Off-Road Helmets": ["Blue Mesa", "Granite Works"], "Jackets": ["Trailcraft", "Polar Ridge"], "Pants": ["Falcon Moto", "Stonebridge"], "Gloves": ["Meridian Moto", "Copperline"], "Base Layers": ["Brightpath", "Cinder Moto"], "Touring Boots": ["Everline", "Graystone"], "Race Boots": ["Juniper Ride", "Northpeak"], "Riding Shoes": ["Vantage Moto", "Ridgeline Gear"], "Communicators": ["Summit Supply", "Coastline Moto"], "Cameras": ["Highmark", "Blue Mesa"], "Navigation": ["Redline Supply", "Trailcraft"], "Street Tires": ["Kestrel Gear", "Falcon Moto"], "Dual Sport Tires": ["Halcyon", "Meridian Moto"], "Tire Tools": ["Atlas Ride", "Brightpath"], "Brakes": ["Driftwood Gear", "Everline"], "Exhaust": ["Harborline", "Juniper Ride"], "Suspension": ["Ironvale", "Vantage Moto"], "Lighting": ["Apex Ride", "Summit Supply"], "Luggage": ["Torque Labs", "Highmark"], "Phone Mounts": ["Granite Works", "Redline Supply"], "Covers": ["Polar Ridge", "Kestrel Gear"], "Security": ["Stonebridge", "Halcyon"], "Jerseys": ["Copperline", "Atlas Ride"], "Goggles": ["Cinder Moto", "Driftwood Gear"], "Protection": ["Graystone", "Harborline"], "Heated Jackets": ["Northpeak", "Ironvale"], "Heated Gloves": ["Ridgeline Gear", "Apex Ride"], "Oil & Chemicals": ["Coastline Moto", "Torque Labs"], "Batteries": ["Blue Mesa", "Granite Works"], "Tools": ["Trailcraft", "Polar Ridge"]}};
+function rng(seed){ let a = seed>>>0; return ()=>{ a|=0; a=a+0x6D2B79F5|0; let t=Math.imul(a^a>>>15,1|a); t=t+Math.imul(t^t>>>7,61|t)^t; return ((t^t>>>14)>>>0)/4294967296; }; }
+function hash(s){ let h=2166136261; for(const ch of s){ h^=ch.charCodeAt(0); h=Math.imul(h,16777619);} return h>>>0; }
+const CHANNELS = ['Total','Non-Branded Paid Search','Branded Paid Search','CSE'];
+const CH_SHARE = {'Total':1,'Non-Branded Paid Search':.24,'Branded Paid Search':.12,'CSE':.15};
+const CH_OFF = {'Total':0,'Non-Branded Paid Search':3,'Branded Paid Search':-2,'CSE':-5};
+const CUR = 14, BASE = 1650000;
+const seas = w => 1 + .12*Math.sin((w-2)/4.5);
+function api(f){
+  const R = rng(hash(JSON.stringify(f)) ^ 99);
+  const jit = (a,b)=> a + (b-a)*R();
+  const sites = f.brandGroup.length ? f.brandGroup : C.sites;
+  const segs = f.segment.length ? f.segment : C.segs;
+  const chans = f.channel.length ? f.channel : ['Total'];
+  const siteW = sites.reduce((s,b)=>s + C.siteW[C.sites.indexOf(b)], 0);
+  const siteOff = sites.reduce((s,b)=>s + C.siteOff[C.sites.indexOf(b)]*C.siteW[C.sites.indexOf(b)], 0)/siteW;
+  const chW = chans.reduce((s,c)=>s+CH_SHARE[c],0), chOff = chans.reduce((s,c)=>s+CH_OFF[c]*CH_SHARE[c],0)/chW;
+  const scope = BASE*siteW*chW;
+  const lo = Number(f.minWeek)||CUR, hi = Number(f.maxWeek)||CUR, nW = Math.max(1, hi-lo+1);
+  const wsum = (()=>{let s=0; for(let w=lo; w<=hi; w++) s+=seas(w); return s;})();
+  function block(rev, yoy, mr){
+    const revPY = rev/(1+yoy/100), m = mr+jit(-.01,.01), mPY = mr+jit(-.02,.02);
+    const fs = jit(.18,.25);
+    return {revenue:rev, revenuePY:revPY, margin:rev*m, marginPY:revPY*mPY, ftp:rev*fs, ftpPY:revPY*fs*jit(.9,1.1), orders:rev/jit(130,160), ordersPY:revPY/jit(128,156)};
+  }
+  const segSel = segs.reduce((s,g)=>s+C.segW[g],0);
+  const types = C.types.filter(t=>segs.includes(t[0]));
+  const segmentBreakdown = C.segs.map(g=>{ const b = block(scope*C.segW[g]*wsum*jit(.95,1.05), C.segYoy[g]+siteOff+chOff+jit(-3,3), C.segMr[g]); return Object.assign({segment:g}, b); }).sort((a,b)=>b.revenue-a.revenue);
+  const level2 = types.map(t=>{ const b = block(scope*t[2]*wsum*jit(.9,1.1), t[3]+siteOff+chOff+jit(-4,4), C.segMr[t[0]]); return Object.assign({productType:t[1], segment:t[0]}, b); }).sort((a,b)=>b.revenue-a.revenue);
+  const vend = {};
+  types.forEach(t=> C.ptVend[t[1]].forEach((v,k)=>{ const r = scope*t[2]*wsum*(k?.3:.45)*jit(.85,1.15); vend[v]=(vend[v]||0)+r; }));
+  const vendorRows = Object.keys(vend).map(v=>Object.assign({vendorBrand:v}, block(vend[v], C.vYoy[v]+chOff+jit(-3,3), .3))).sort((a,b)=>b.revenue-a.revenue);
+  const tot = level2.reduce((a,r)=>{ for(const k of ['revenue','revenuePY','margin','marginPY','ftp','ftpPY','orders','ordersPY']) a[k]=(a[k]||0)+r[k]; return a; }, {});
+  const cost = tot.revenue/jit(6.2,7.6)*.39/chW*(chans.includes('Total')?1:chW), costPY = cost/(1+jit(.05,.16));
+  const clicks = cost/jit(.78,1.05), clicksPY = costPY/jit(.72,.98);
+  const kpi = Object.assign({}, tot, {mediaCostFY26:cost, mediaCostFY25:costPY, mediaClicksFY26:clicks, mediaClicksFY25:clicksPY,
+    mediaCpcFY26:cost/clicks, mediaCpcFY25:costPY/clicksPY, mediaRoasFY26:tot.revenue*.39/cost, mediaRoasFY25:tot.revenuePY*.39/costPY});
+  const trendUnbounded = [];
+  for(let w=1; w<=CUR+1; w++){ const b = block(scope*segSel*seas(w)*jit(.95,1.05), 4+siteOff+chOff+jit(-5,5), .31); trendUnbounded.push(Object.assign({week:w}, b)); }
+  const mediaTrendUnbounded = [], roasTrendUnbounded = [];
+  for(let w=CUR-7; w<=CUR; w++){
+    const c26 = scope*segSel*seas(w)*.39/jit(6,7.6), c25 = c26/(1+jit(.03,.18)), k26 = c26/jit(.8,1.05), k25 = c25/jit(.74,.98);
+    mediaTrendUnbounded.push({week:w, costFY26:c26, costFY25:c25, clicksFY26:k26, clicksFY25:k25});
+    roasTrendUnbounded.push({week:w, roas:jit(5.8,7.4), roasPY:jit(6.1,7.6)});
+  }
+  const cmp = rows=>rows.slice(0,12).map(r=>{ const a = (r.revenue-r.revenuePY)/r.revenuePY*100; return {category:r.segment||r.productType||r.vendorBrand, aPct:a, bPct:a+jit(-14,12)}; });
+  const prods = C.products.filter(p=>segs.includes(p[0])).map(p=>{ const t = C.types.find(x=>x[1]===p[1]); return Object.assign({productName:p[3], segment:p[0]}, block(scope*t[2]*wsum*jit(.05,.16), C.vYoy[p[2]]+jit(-22,22), C.segMr[p[0]])); }).sort((a,b)=>b.revenue-a.revenue);
+  const level2BySegment = segs.map(g=>({segment:g, types: level2.filter(r=>r.segment===g)})).map(s=>Object.assign(s,{revenue:s.types.reduce((a,r)=>a+r.revenue,0)})).sort((a,b)=>b.revenue-a.revenue);
+  function movers(mode){
+    const ags = []; types.slice(0,14).forEach(t=>C.ptVend[t[1]].slice(0,1).forEach(v=>ags.push({ag:v+' '+t[1], camp:'S'+'ABC'[C.sites.indexOf(sites[0])]+'-NB-Text-'+t[0]+'-Generic', ch: R()<.75?'Google Ads':'Microsoft Ads'})));
+    const rows = ags.map(a=>{ const cf = Math.round(jit(180,2400)), ct = Math.round(cf*(1+jit(-.25,.6))), pf = jit(.55,1.4), pt = pf*(1+jit(-.15,.45));
+      return {adGroupName:a.ag, campaignName:a.camp, channel:a.ch, clicksFrom:cf, clicksTo:ct, clicksPct:(ct-cf)/cf*100, cpcFrom:pf, cpcTo:pt, cpcPct:(pt-pf)/pf*100}; });
+    return {compareWeeks: mode==='yoy'?[CUR,CUR]:[CUR-1,CUR], clicksUp: rows.filter(r=>r.clicksPct>0).sort((a,b)=>b.clicksPct-a.clicksPct).slice(0,8), cpcUp: rows.filter(r=>r.cpcPct>0).sort((a,b)=>b.cpcPct-a.cpcPct).slice(0,8)};
+  }
+  return {kpi, trendUnbounded, mediaTrendUnbounded, roasTrendUnbounded,
+    segmentBreakdown, segmentFtpBreakdown: segmentBreakdown,
+    brandBreakdown: C.sites.map((b,i)=>{ const r = BASE*C.siteW[i]*chW*segSel*wsum; return {brandGroup:b, revenue:r, revenuePY:r/(1+(4+C.siteOff[i]+chOff+jit(-2,2))/100)}; }),
+    level2Breakdown: level2, vendorBrandBreakdown: vendorRows.slice(0,20),
+    segmentVsNBPS: cmp(segmentBreakdown), segmentVsCSE: cmp(segmentBreakdown), level2VsNBPS: cmp(level2), level2VsCSE: cmp(level2),
+    vendorBrandVsNBPS: cmp(vendorRows), vendorBrandVsCSE: cmp(vendorRows),
+    topProducts: (f.product.length ? prods.filter(p=>f.product.includes(p.productName)) : prods).slice(0,20),
+    level2BySegment, vendorBrandHeatmap: vendorRows.slice(0,30),
+    skaiAdGroupMoversWow: movers('wow'), skaiAdGroupMoversYoy: movers('yoy')};
+}
+const API = {
+  getFilterOptions: ()=>({currentWeek:CUR, defaultWeek:CUR, minWeek:1, lastBuilt:new Date().toISOString(), brandGroups:C.sites, channels:CHANNELS, segments:C.segs, products:C.products.map(p=>p[3]).sort()}),
+  getDashboardData: f=>api(f),
+  rebuildMasterData: ()=>true,
+  generateSummaryReport: f=>{ const d = api(f), k = d.kpi, p = (a,b)=>((a-b)/b*100).toFixed(1)+'%';
+    const top = d.segmentBreakdown.slice().sort((a,b)=>(b.revenue-b.revenuePY)-(a.revenue-a.revenuePY));
+    return {text:'Revenue '+p(k.revenue,k.revenuePY)+' YoY on margin '+p(k.margin,k.marginPY)+'. Biggest dollar gain: '+top[0].segment+'; biggest drag: '+top[top.length-1].segment+'. Paid media cost '+p(k.mediaCostFY26,k.mediaCostFY25)+' at '+k.mediaRoasFY26.toFixed(2)+'x ROAS (was '+k.mediaRoasFY25.toFixed(2)+'x). (Sample data: the production version writes this up with an LLM and saves it as a Google Doc.)', docUrl:'#'}; },
+  showDashboardV2: ()=>{ location.href='marketing-performance.html'; }
+};
+function runner(){ let ok=()=>{}, fail=()=>{}; const p = new Proxy({}, {get(_,k){
+  if(k==='withSuccessHandler') return fn=>{ ok=fn; return p; };
+  if(k==='withFailureHandler') return fn=>{ fail=fn; return p; };
+  return (...args)=>setTimeout(()=>{ try{ ok(API[k](...args)); }catch(e){ fail(e); } }, 120);
+}}); return p; }
+window.google = {script:{get run(){ return runner(); }}};
+})();
+
+</script>
+<script>
+  // Resolved server-side so it always points at whatever this project is actually deployed to
+  // (rather than a hardcoded/guessable URL). Empty string if no web app deployment exists yet.
+  var WEBAPP_V2_URL = "marketing-performance.html";
+
+  // Works in both contexts this file can be opened in:
+  //  - Sheets modal dialog (showDashboard()): google.script.host only exists here, so we ask the
+  //    server to pop Dashboard V2 open as its own modal dialog alongside this one.
+  //  - Deployed web app (doGet()): no google.script.host, so we navigate to the ?v=2 URL instead.
+  function openDashboardV2() {
+    if (window.google && google.script && google.script.host) {
+      google.script.run.withFailureHandler(function(err){
+        alert('Could not open Dashboard V2: ' + (err && err.message ? err.message : err));
+      }).showDashboardV2();
+    } else if (WEBAPP_V2_URL) {
+      window.top.location.href = WEBAPP_V2_URL;
+    } else {
+      alert('Dashboard V2 isn\'t deployed as a web app yet. Deploy this project (Deploy > New deployment > Web app), or use "Open Dashboard V2 (Interactive)" from the \ud83d\udcca Dashboard menu instead.');
+    }
+  }
+
+  let charts = {};
+  let allBrandGroups = [];
+  let allChannels = [];
+  let allSegments = [];
+  let allProducts = [];
+  let currentFilters = { brandGroup: [], segment: [], channel: [], product: [], minWeek: '', maxWeek: '' };
+
+  // "Total" is a real filter value (the all-channels-combined row from raw/product), but reads
+  // more clearly to users as "Total Site" — display-only, the underlying filter value stays "Total".
+  function channelLabelFn_(v) { return v === 'Total' ? 'Total Site' : v; }
+
+  // Background color theme per selected Business Brand Group. Chart panels (--panel) are already
+  // black by default, so "black charts" just means we leave --panel alone — only the page
+  // background (--bg) changes. Falls back to the default background unless exactly one of these
+  // three brands is the only thing selected in the Brand filter.
+  const BRAND_BG_THEMES = {
+    'site c online': '#ffd100',   // Site C brand yellow
+    'site b online': '#02367b',   // Site B brand blue
+    'site a online': '#d74105'      // Site A brand orange
+  };
+  const DEFAULT_BG = '#0d1712';
+  function updateBrandTheme_() {
+    const sel = currentFilters.brandGroup || [];
+    let bg = DEFAULT_BG;
+    if (sel.length === 1) {
+      const theme = BRAND_BG_THEMES[sel[0].toLowerCase()];
+      if (theme) bg = theme;
+    }
+    document.documentElement.style.setProperty('--bg', bg);
+  }
+
+  function init() {
+    google.script.run.withSuccessHandler(populateFilters).withFailureHandler(onError).getFilterOptions();
+  }
+
+  function populateFilters(meta) {
+    CURRENT_WEEK_ = (meta.currentWeek !== null && meta.currentWeek !== undefined) ? Number(meta.currentWeek) : null;
+    // Prefer the live wrapped current week (fiscal weeks reset to 1 each year); fall back to the
+    // cached defaultWeek, then the first week in the data.
+    const dw = (meta.currentWeek !== null && meta.currentWeek !== undefined) ? meta.currentWeek
+             : ((meta.defaultWeek !== null && meta.defaultWeek !== undefined) ? meta.defaultWeek : meta.minWeek);
+    document.getElementById('fMinWeek').value = dw || '';
+    document.getElementById('fMaxWeek').value = dw || '';
+    currentFilters.minWeek = dw || '';
+    currentFilters.maxWeek = dw || '';
+    document.getElementById('lastBuilt').innerText = meta.lastBuilt ? ('Data last rebuilt: ' + new Date(meta.lastBuilt).toLocaleString()) : '';
+    allBrandGroups = meta.brandGroups;
+    allChannels = meta.channels;
+    allSegments = meta.segments;
+    allProducts = meta.products || [];
+    buildFilterChips('brandChips', allBrandGroups, 'brandGroup', 'All Brands');
+    buildFilterChips('channelChips', allChannels, 'channel', 'All Channels', channelLabelFn_);
+    buildFilterChips('segmentChips', allSegments, 'segment', 'All Segments');
+    populateProductDropdown_();
+    updateBrandTheme_();
+    updateMediaChartLabels_();
+    loadData();
+  }
+
+  function populateProductDropdown_() {
+    const sel = document.getElementById('productFilter');
+    const current = currentFilters.product && currentFilters.product.length ? currentFilters.product[0] : '';
+    sel.innerHTML = '<option value="">All Products</option>' +
+      allProducts.map(p => '<option value="' + p.replace(/"/g, '&quot;') + '"' + (p === current ? ' selected' : '') + '>' + p + '</option>').join('');
+  }
+
+  function onProductFilterChange() {
+    const v = document.getElementById('productFilter').value;
+    currentFilters.product = v ? [v] : [];
+    loadData();
+  }
+
+  // Generic toggle-chip multi-select, used identically for Brand, Channel, and Segment
+  function buildFilterChips(containerId, values, filterKey, allLabel, labelFn) {
+    labelFn = labelFn || (v => v);
+    const container = document.getElementById(containerId);
+    const selected = currentFilters[filterKey];
+    const noneActive = selected.length === 0;
+    const allChip = '<span class="chip' + (noneActive ? ' active' : '') + '" onclick="clearFilterKey(\'' + filterKey + '\')">' + allLabel + '</span>';
+    container.innerHTML = allChip + values.map(v =>
+      '<span class="chip' + (selected.indexOf(v) !== -1 ? ' active' : '') + '" onclick="toggleFilterKey(\'' + filterKey + '\', \'' + v.replace(/'/g, "\\'") + '\')">' + labelFn(v) + '</span>'
+    ).join('');
+  }
+
+  function toggleFilterKey(filterKey, value) {
+    const arr = currentFilters[filterKey];
+    const i = arr.indexOf(value);
+    if (i === -1) arr.push(value); else arr.splice(i, 1);
+    updateBrandTheme_();
+    updateMediaChartLabels_();
+    loadData();
+  }
+
+  function clearFilterKey(filterKey) {
+    currentFilters[filterKey] = [];
+    updateBrandTheme_();
+    updateMediaChartLabels_();
+    loadData();
+  }
+
+  function applyFilters() {
+    currentFilters.minWeek = document.getElementById('fMinWeek').value;
+    currentFilters.maxWeek = document.getElementById('fMaxWeek').value;
+    loadData();
+  }
+
+  function clearFilters() {
+    currentFilters.brandGroup = [];
+    currentFilters.channel = [];
+    currentFilters.segment = [];
+    currentFilters.product = [];
+    updateBrandTheme_();
+    updateMediaChartLabels_();
+    populateProductDropdown_();
+    loadData();
+  }
+
+  // Updates the Paid Media Spend/Clicks/CPC/ROAS trend chart titles & descriptions to name the
+  // currently-selected channel, since those charts now pull that channel's own cost/revenue
+  // columns from segment doc (Total / Non-Branded Paid Search / CSE) rather than always "Total".
+  function updateMediaChartLabels_() {
+    const sel = currentFilters.channel || [];
+    const label = sel.length === 0 ? 'Total Site' : sel.map(channelLabelFn_).join(' + ');
+    document.getElementById('mediaChartDesc').innerText =
+      'Weekly paid media cost (from segment doc, ' + label + ') for the 8 most recent weeks, including the current week, vs last year.';
+    document.getElementById('clicksChartDesc').innerText =
+      'Weekly paid media clicks (from segment doc, ' + label + ') for the 8 most recent weeks, including the current week, vs last year.';
+    document.getElementById('cpcChartDesc').innerText =
+      'Weekly average cost-per-click (cost ÷ clicks, from segment doc, ' + label + ') for the 8 most recent weeks, including the current week, vs last year.';
+    document.getElementById('roasChartDesc').innerText =
+      'Weekly return on ad spend (channel-attributed revenue ÷ cost, from segment doc, ' + label + ') for the 8 most recent weeks, including the current week, vs last year.';
+  }
+
+  function loadData() {
+    document.getElementById('loadingOverlay').style.display = 'flex';
+    google.script.run.withSuccessHandler(renderAll).withFailureHandler(onError).getDashboardData(currentFilters);
+  }
+
+  function rebuildData() {
+    document.getElementById('loadingOverlay').style.display = 'flex';
+    document.getElementById('loadingOverlay').innerText = 'Rebuilding from source tabs… this can take a bit.';
+    google.script.run.withSuccessHandler(function() {
+      google.script.run.withSuccessHandler(populateFilters).withFailureHandler(onError).getFilterOptions();
+    }).withFailureHandler(onError).rebuildMasterData();
+  }
+
+  function onError(err) {
+    document.getElementById('loadingOverlay').style.display = 'none';
+    alert('Error: ' + (err.message || err));
+  }
+
+  function fmtMoney(n) {
+    return '$' + Math.round(n).toLocaleString();
+  }
+  function fmtNum(n) {
+    return Math.round(n).toLocaleString();
+  }
+  function pctDelta(cur, py) {
+    if (!py) return null;
+    return ((cur - py) / Math.abs(py)) * 100;
+  }
+
+  // Returns the `n` weeks before the most recent one in `trend` (trend must be sorted ascending by
+  // week) — excludes the current/latest week, since it's usually still accumulating data.
+  // Weeks arrive in CHRONOLOGICAL order from the server (prior fiscal year's tail first, current
+  // year's W1 last). The newest week is normally still accumulating, so it is dropped -- UNLESS it is
+  // the current COMPLETE week (meta.currentWeek, e.g. W1 right after the fiscal year rolls over), in
+  // which case it is kept so W1 lands on the far right of the chart.
+  let CURRENT_WEEK_ = null;
+  function sliceExcludingCurrent_(trend, n) {
+    if (!trend.length) return [];
+    const last = trend[trend.length - 1];
+    const lastIsCompleteWeek = (CURRENT_WEEK_ !== null && Number(last.week) === CURRENT_WEEK_);
+    const base = lastIsCompleteWeek ? trend : trend.slice(0, -1);
+    return base.slice(-n);
+  }
+
+  function renderAll(data) {
+    document.getElementById('loadingOverlay').style.display = 'none';
+    buildFilterChips('brandChips', allBrandGroups, 'brandGroup', 'All Brands');
+    buildFilterChips('channelChips', allChannels, 'channel', 'All Channels', channelLabelFn_);
+    buildFilterChips('segmentChips', allSegments, 'segment', 'All Segments');
+    renderKpis(data.kpi);
+
+    // Trend lines — always the most recent weeks of data, NOT filtered by Week from/to.
+    // "Current" (the most recent week present) is excluded since it's usually still accumulating data.
+    const rev6 = sliceExcludingCurrent_(data.trendUnbounded, 6);
+    const media8 = data.mediaTrendUnbounded.slice(-8);
+    const roas8 = data.roasTrendUnbounded.slice(-8);
+    renderRevenueChart(rev6);
+    renderMarginTrendChart(rev6);
+    renderFtpTrendChart(rev6);
+    renderMediaChart(media8);
+    renderClicksChart(media8);
+    renderCpcChart(media8);
+    renderRoasTrendChart(roas8);
+
+    renderSegmentChart(data.segmentBreakdown);
+    renderSegmentYoYChart(data.segmentBreakdown);
+    renderSegmentFtpChart(data.segmentFtpBreakdown);
+    renderSegmentFtpYoYChart(data.segmentFtpBreakdown);
+    renderSegmentFtpDiffChart(data.segmentFtpBreakdown);
+    renderBrandChart(data.brandBreakdown);
+    renderBrandYoYChart(data.brandBreakdown);
+    renderLevel2Chart(data.level2Breakdown);
+    renderLevel2YoYChart(data.level2Breakdown);
+    renderLevel2PieChart(data.level2Breakdown);
+    renderLevel2FtpPieChart(data.level2Breakdown);
+    renderLevel2FtpDiffChart(data.level2Breakdown);
+    renderVendorBrandChart(data.vendorBrandBreakdown);
+    renderVendorBrandYoYChart(data.vendorBrandBreakdown);
+
+    renderChannelCompareChart('segmentVsNbpsChart', data.segmentVsNBPS, 'Total Site', 'Non-Branded Paid Search');
+    renderChannelCompareChart('segmentVsCseChart', data.segmentVsCSE, 'Total Site', 'CSE');
+    renderDiffChart('segmentDiffNbpsChart', data.segmentVsNBPS);
+    renderDiffChart('segmentDiffCseChart', data.segmentVsCSE);
+    renderChannelCompareChart('level2VsNbpsChart', data.level2VsNBPS, 'Total Site', 'Non-Branded Paid Search');
+    renderChannelCompareChart('level2VsCseChart', data.level2VsCSE, 'Total Site', 'CSE');
+    renderDiffChart('level2DiffNbpsChart', data.level2VsNBPS);
+    renderDiffChart('level2DiffCseChart', data.level2VsCSE);
+    renderChannelCompareChart('vendorBrandVsNbpsChart', data.vendorBrandVsNBPS, 'Total Site', 'Non-Branded Paid Search');
+    renderChannelCompareChart('vendorBrandVsCseChart', data.vendorBrandVsCSE, 'Total Site', 'CSE');
+    renderDiffChart('vendorBrandDiffNbpsChart', data.vendorBrandVsNBPS);
+    renderDiffChart('vendorBrandDiffCseChart', data.vendorBrandVsCSE);
+    applyChannelGroupVisibility_();
+
+    renderTopProducts(data.topProducts);
+
+    renderTreemap('segmentRevenueTreemap', data.segmentBreakdown, 'segment', 'revenue', 'revenue', 'revenuePY');
+    renderTreemap('segmentFtpTreemap', data.segmentBreakdown, 'segment', 'revenue', 'ftp', 'ftpPY');
+    renderTreemap('segmentMarginTreemap', data.segmentBreakdown, 'segment', 'revenue', 'margin', 'marginPY');
+    renderNestedTreemap('level2RevenueTreemap', data.level2BySegment, 'revenue', 'revenue', 'revenuePY');
+    renderNestedTreemap('level2FtpTreemap', data.level2BySegment, 'revenue', 'ftp', 'ftpPY');
+    renderNestedTreemap('level2MarginTreemap', data.level2BySegment, 'revenue', 'margin', 'marginPY');
+    renderTreemap('vendorBrandRevenueTreemap', data.vendorBrandHeatmap, 'vendorBrand', 'revenue', 'revenue', 'revenuePY');
+    renderTreemap('vendorBrandFtpTreemap', data.vendorBrandHeatmap, 'vendorBrand', 'revenue', 'ftp', 'ftpPY');
+    renderTreemap('vendorBrandMarginTreemap', data.vendorBrandHeatmap, 'vendorBrand', 'revenue', 'margin', 'marginPY');
+    renderSkaiAdGroupMoversSection('Wow', data.skaiAdGroupMoversWow);
+    renderSkaiAdGroupMoversSection('Yoy', data.skaiAdGroupMoversYoy);
+  }
+
+  function renderKpis(kpi) {
+    const revDelta = pctDelta(kpi.revenue, kpi.revenuePY);
+    const ordDelta = pctDelta(kpi.orders, kpi.ordersPY);
+    const marginDelta = pctDelta(kpi.margin, kpi.marginPY);
+    const ftpDelta = pctDelta(kpi.ftp, kpi.ftpPY);
+    const mediaCostDelta = pctDelta(kpi.mediaCostFY26, kpi.mediaCostFY25);
+    const mediaClicksDelta = pctDelta(kpi.mediaClicksFY26, kpi.mediaClicksFY25);
+    const cpcDelta = pctDelta(kpi.mediaCpcFY26, kpi.mediaCpcFY25);
+    const roasDelta = pctDelta(kpi.mediaRoasFY26, kpi.mediaRoasFY25);
+    const cards = [
+      { label: 'Revenue', value: fmtMoney(kpi.revenue), delta: revDelta },
+      { label: 'Margin', value: fmtMoney(kpi.margin), delta: marginDelta },
+      { label: 'FTP Revenue', value: fmtMoney(kpi.ftp), delta: ftpDelta },
+      { label: 'Orders', value: fmtNum(kpi.orders), delta: ordDelta },
+      { label: 'Segment Doc Cost (YoY)', value: fmtMoney(kpi.mediaCostFY26), delta: mediaCostDelta },
+      { label: 'Segment Doc Clicks (YoY)', value: fmtNum(kpi.mediaClicksFY26), delta: mediaClicksDelta },
+      { label: 'Segment Doc CPC (YoY)', value: kpi.mediaCpcFY26 !== null ? '$' + kpi.mediaCpcFY26.toFixed(2) : '—', delta: cpcDelta },
+      { label: 'Segment Doc ROAS (YoY)', value: kpi.mediaRoasFY26 !== null ? kpi.mediaRoasFY26.toFixed(2) + 'x' : '—', delta: roasDelta }
+    ];
+    const row = document.getElementById('kpiRow');
+    row.innerHTML = cards.map(c => {
+      let deltaHtml = '';
+      if (c.delta !== null && !isNaN(c.delta)) {
+        const cls = c.delta >= 0 ? 'up' : 'down';
+        const arrow = c.delta >= 0 ? '▲' : '▼';
+        deltaHtml = '<div class="delta ' + cls + '">' + arrow + ' ' + Math.abs(c.delta).toFixed(1) + '% vs PY</div>';
+      }
+      return '<div class="kpi-card"><div class="label">' + c.label + '</div><div class="value">' + c.value + '</div>' + deltaHtml + '</div>';
+    }).join('');
+  }
+
+  function destroyChart(key) {
+    if (charts[key]) { charts[key].destroy(); }
+  }
+
+  function lineDataset_(label, data, color, dashed) {
+    return { label: label, data: data, borderColor: color, backgroundColor: color, tension: .25,
+      borderDash: dashed ? [5, 4] : undefined, pointRadius: 3 };
+  }
+
+  function renderRevenueChart(trend) {
+    destroyChart('revenue');
+    const ctx = document.getElementById('revenueChart');
+    charts.revenue = new Chart(ctx, {
+      type: 'line',
+      data: {
+        labels: trend.map(t => 'W' + t.week),
+        datasets: [
+          lineDataset_('Revenue', trend.map(t => t.revenue), '#5b8def', false),
+          lineDataset_('Revenue PY', trend.map(t => t.revenuePY), '#9aa0ac', true)
+        ]
+      },
+      options: chartOptions()
+    });
+  }
+
+  function renderMarginTrendChart(trend) {
+    destroyChart('marginTrend');
+    const ctx = document.getElementById('marginTrendChart');
+    charts.marginTrend = new Chart(ctx, {
+      type: 'line',
+      data: {
+        labels: trend.map(t => 'W' + t.week),
+        datasets: [
+          lineDataset_('Margin', trend.map(t => t.margin), '#3ec97c', false),
+          lineDataset_('Margin PY', trend.map(t => t.marginPY), '#9aa0ac', true)
+        ]
+      },
+      options: chartOptions()
+    });
+  }
+
+  function renderFtpTrendChart(trend) {
+    destroyChart('ftpTrend');
+    const ctx = document.getElementById('ftpTrendChart');
+    charts.ftpTrend = new Chart(ctx, {
+      type: 'line',
+      data: {
+        labels: trend.map(t => 'W' + t.week),
+        datasets: [
+          lineDataset_('FTP Revenue', trend.map(t => t.ftp), '#c084fc', false),
+          lineDataset_('FTP Revenue PY', trend.map(t => t.ftpPY), '#9aa0ac', true)
+        ]
+      },
+      options: chartOptions()
+    });
+  }
+
+  function renderMediaChart(trend) {
+    destroyChart('media');
+    const ctx = document.getElementById('mediaChart');
+    charts.media = new Chart(ctx, {
+      type: 'line',
+      data: {
+        labels: trend.map(t => 'W' + t.week),
+        datasets: [
+          lineDataset_('Cost FY26', trend.map(t => t.costFY26), '#f2994a', false),
+          lineDataset_('Cost FY25', trend.map(t => t.costFY25), '#9aa0ac', true)
+        ]
+      },
+      options: chartOptions()
+    });
+  }
+
+  function renderClicksChart(trend) {
+    destroyChart('clicks');
+    const ctx = document.getElementById('clicksChart');
+    charts.clicks = new Chart(ctx, {
+      type: 'line',
+      data: {
+        labels: trend.map(t => 'W' + t.week),
+        datasets: [
+          lineDataset_('Clicks FY26', trend.map(t => t.clicksFY26), '#5b8def', false),
+          lineDataset_('Clicks FY25', trend.map(t => t.clicksFY25), '#9aa0ac', true)
+        ]
+      },
+      options: chartOptions()
+    });
+  }
+
+  function renderCpcChart(trend) {
+    destroyChart('cpc');
+    const ctx = document.getElementById('cpcChart');
+    const cpc26 = trend.map(t => t.clicksFY26 > 0 ? t.costFY26 / t.clicksFY26 : null);
+    const cpc25 = trend.map(t => t.clicksFY25 > 0 ? t.costFY25 / t.clicksFY25 : null);
+    charts.cpc = new Chart(ctx, {
+      type: 'line',
+      data: {
+        labels: trend.map(t => 'W' + t.week),
+        datasets: [
+          lineDataset_('CPC FY26', cpc26, '#3ec97c', false),
+          lineDataset_('CPC FY25', cpc25, '#9aa0ac', true)
+        ]
+      },
+      options: chartOptions()
+    });
+  }
+
+  function renderRoasTrendChart(trend) {
+    destroyChart('roasTrend');
+    const ctx = document.getElementById('roasTrendChart');
+    charts.roasTrend = new Chart(ctx, {
+      type: 'line',
+      data: {
+        labels: trend.map(t => 'W' + t.week),
+        datasets: [
+          lineDataset_('ROAS', trend.map(t => t.roas), '#e8b339', false),
+          lineDataset_('ROAS PY', trend.map(t => t.roasPY), '#9aa0ac', true)
+        ]
+      },
+      options: chartOptions()
+    });
+  }
+
+  function renderSegmentChart(rows) {
+    destroyChart('segment');
+    const ctx = document.getElementById('segmentChart');
+    charts.segment = new Chart(ctx, {
+      type: 'bar',
+      data: {
+        labels: rows.map(r => r.segment),
+        datasets: [
+          { label: 'Revenue', data: rows.map(r => r.revenue), backgroundColor: '#5b8def' },
+          { label: 'Revenue LY', data: rows.map(r => r.revenuePY), backgroundColor: 'rgba(154,160,172,.5)' }
+        ]
+      },
+      options: chartOptions()
+    });
+  }
+
+  function renderSegmentFtpChart(rows) {
+    destroyChart('segmentFtp');
+    const ctx = document.getElementById('segmentFtpChart');
+    charts.segmentFtp = new Chart(ctx, {
+      type: 'bar',
+      data: {
+        labels: rows.map(r => r.segment),
+        datasets: [
+          { label: 'FTP Revenue', data: rows.map(r => r.ftp), backgroundColor: '#c084fc' },
+          { label: 'FTP Revenue LY', data: rows.map(r => r.ftpPY), backgroundColor: 'rgba(154,160,172,.5)' }
+        ]
+      },
+      options: chartOptions()
+    });
+  }
+
+  function renderSegmentFtpYoYChart(rows) {
+    destroyChart('segmentFtpYoY');
+    const ctx = document.getElementById('segmentFtpYoYChart');
+    const withPct = rows.map(r => ({ segment: r.segment, pct: pctDelta(r.ftp, r.ftpPY) }))
+      .filter(r => r.pct !== null && !isNaN(r.pct));
+    const colors = withPct.map(r => r.pct >= 0 ? '#3ec97c' : '#f25c5c');
+    charts.segmentFtpYoY = new Chart(ctx, {
+      type: 'bar',
+      data: {
+        labels: withPct.map(r => r.segment),
+        datasets: [{ label: 'FTP YoY % Change', data: withPct.map(r => r.pct), backgroundColor: colors }]
+      },
+      options: chartOptions()
+    });
+  }
+
+  // Raw dollar difference (this year minus last year), not a percentage — green if positive, red if negative
+  function renderSegmentFtpDiffChart(rows) {
+    destroyChart('segmentFtpDiff');
+    const ctx = document.getElementById('segmentFtpDiffChart');
+    const withDiff = rows.map(r => ({ segment: r.segment, diff: r.ftp - r.ftpPY }));
+    const colors = withDiff.map(r => r.diff >= 0 ? '#3ec97c' : '#f25c5c');
+    charts.segmentFtpDiff = new Chart(ctx, {
+      type: 'bar',
+      data: {
+        labels: withDiff.map(r => r.segment),
+        datasets: [{ label: 'FTP $ Difference', data: withDiff.map(r => r.diff), backgroundColor: colors }]
+      },
+      options: chartOptions()
+    });
+  }
+
+  function renderBrandChart(rows) {
+    destroyChart('brand');
+    const ctx = document.getElementById('brandChart');
+    charts.brand = new Chart(ctx, {
+      type: 'bar',
+      data: {
+        labels: rows.map(r => r.brandGroup),
+        datasets: [
+          { label: 'Revenue', data: rows.map(r => r.revenue), backgroundColor: '#3ec97c' },
+          { label: 'Revenue LY', data: rows.map(r => r.revenuePY), backgroundColor: 'rgba(154,160,172,.5)' }
+        ]
+      },
+      options: chartOptions()
+    });
+  }
+
+  function renderLevel2Chart(rows) {
+    destroyChart('level2');
+    const ctx = document.getElementById('level2Chart');
+    const top = rows.slice(0, 12); // keep it readable
+    charts.level2 = new Chart(ctx, {
+      type: 'bar',
+      data: {
+        labels: top.map(r => r.productType),
+        datasets: [
+          { label: 'Revenue', data: top.map(r => r.revenue), backgroundColor: '#c084fc' },
+          { label: 'Revenue PY', data: top.map(r => r.revenuePY), backgroundColor: 'rgba(154,160,172,.5)' }
+        ]
+      },
+      options: chartOptions()
+    });
+  }
+
+  const PIE_COLORS = ['#5b8def', '#f2994a', '#3ec97c', '#c084fc', '#f25c5c', '#e8b339', '#4fd1c5', '#f472b6', '#9aa0ac', '#7c93f2', '#84cc16', '#fb923c'];
+
+  function renderLevel2PieChart(rows) {
+    destroyChart('level2Pie');
+    const ctx = document.getElementById('level2PieChart');
+    const top = rows.filter(r => r.revenue > 0).slice(0, 10);
+    charts.level2Pie = new Chart(ctx, {
+      type: 'doughnut',
+      data: {
+        labels: top.map(r => r.productType),
+        datasets: [{ data: top.map(r => r.revenue), backgroundColor: PIE_COLORS }]
+      },
+      options: chartOptions()
+    });
+  }
+
+  function renderLevel2FtpPieChart(rows) {
+    destroyChart('level2FtpPie');
+    const ctx = document.getElementById('level2FtpPieChart');
+    const top = rows.filter(r => r.ftp > 0).sort((a, b) => b.ftp - a.ftp).slice(0, 10);
+    charts.level2FtpPie = new Chart(ctx, {
+      type: 'doughnut',
+      data: {
+        labels: top.map(r => r.productType),
+        datasets: [{ data: top.map(r => r.ftp), backgroundColor: PIE_COLORS }]
+      },
+      options: chartOptions()
+    });
+  }
+
+  // Raw dollar difference (this year minus last year), not a percentage — green if positive, red if negative
+  function renderLevel2FtpDiffChart(rows) {
+    destroyChart('level2FtpDiff');
+    const ctx = document.getElementById('level2FtpDiffChart');
+    const withDiff = rows.map(r => ({ productType: r.productType, diff: r.ftp - r.ftpPY }))
+      .sort((a, b) => b.diff - a.diff);
+    const colors = withDiff.map(r => r.diff >= 0 ? '#3ec97c' : '#f25c5c');
+    charts.level2FtpDiff = new Chart(ctx, {
+      type: 'bar',
+      data: {
+        labels: withDiff.map(r => r.productType),
+        datasets: [{ label: 'FTP $ Difference', data: withDiff.map(r => r.diff), backgroundColor: colors }]
+      },
+      options: chartOptions()
+    });
+  }
+
+  function renderVendorBrandChart(rows) {
+    destroyChart('vendorBrand');
+    const ctx = document.getElementById('vendorBrandChart');
+    const top = rows.slice(0, 20); // top 20 by revenue, keeps it readable in a full-width panel
+    const pcts = top.map(r => pctDelta(r.revenue, r.revenuePY));
+    charts.vendorBrand = new Chart(ctx, {
+      data: {
+        labels: top.map(r => r.vendorBrand),
+        datasets: [
+          { type: 'bar', label: 'Revenue', data: top.map(r => r.revenue), backgroundColor: '#f2994a', yAxisID: 'y' },
+          { type: 'bar', label: 'Revenue PY', data: top.map(r => r.revenuePY), backgroundColor: 'rgba(154,160,172,.5)', yAxisID: 'y' },
+          { type: 'line', label: 'YoY % Change', data: pcts, borderColor: '#5b8def', backgroundColor: '#5b8def', yAxisID: 'y1', tension: .2 }
+        ]
+      },
+      options: chartOptionsDualAxis_('% Change')
+    });
+  }
+
+  function renderVendorBrandYoYChart(rows) {
+    destroyChart('vendorBrandYoY');
+    const ctx = document.getElementById('vendorBrandYoYChart');
+    const withPct = rows.map(r => ({ vendorBrand: r.vendorBrand, pct: pctDelta(r.revenue, r.revenuePY) }))
+      .filter(r => r.pct !== null && !isNaN(r.pct));
+    const colors = withPct.map(r => r.pct >= 0 ? '#3ec97c' : '#f25c5c');
+    charts.vendorBrandYoY = new Chart(ctx, {
+      type: 'bar',
+      data: {
+        labels: withPct.map(r => r.vendorBrand),
+        datasets: [{ label: 'YoY % Change', data: withPct.map(r => r.pct), backgroundColor: colors }]
+      },
+      options: chartOptions()
+    });
+  }
+
+  function renderSegmentYoYChart(rows) {
+    destroyChart('segmentYoY');
+    const ctx = document.getElementById('segmentYoYChart');
+    const withPct = rows.map(r => ({ segment: r.segment, pct: pctDelta(r.revenue, r.revenuePY) }))
+      .filter(r => r.pct !== null && !isNaN(r.pct));
+    const colors = withPct.map(r => r.pct >= 0 ? '#3ec97c' : '#f25c5c');
+    charts.segmentYoY = new Chart(ctx, {
+      type: 'bar',
+      data: {
+        labels: withPct.map(r => r.segment),
+        datasets: [{ label: 'YoY % Change', data: withPct.map(r => r.pct), backgroundColor: colors }]
+      },
+      options: chartOptions()
+    });
+  }
+
+  function renderBrandYoYChart(rows) {
+    destroyChart('brandYoY');
+    const ctx = document.getElementById('brandYoYChart');
+    const withPct = rows.map(r => ({ brandGroup: r.brandGroup, pct: pctDelta(r.revenue, r.revenuePY) }))
+      .filter(r => r.pct !== null && !isNaN(r.pct));
+    const colors = withPct.map(r => r.pct >= 0 ? '#3ec97c' : '#f25c5c');
+    charts.brandYoY = new Chart(ctx, {
+      type: 'bar',
+      data: {
+        labels: withPct.map(r => r.brandGroup),
+        datasets: [{ label: 'YoY % Change', data: withPct.map(r => r.pct), backgroundColor: colors }]
+      },
+      options: chartOptions()
+    });
+  }
+
+  function renderLevel2YoYChart(rows) {
+    destroyChart('level2YoY');
+    const ctx = document.getElementById('level2YoYChart');
+    const withPct = rows.map(r => ({ productType: r.productType, pct: pctDelta(r.revenue, r.revenuePY) }))
+      .filter(r => r.pct !== null && !isNaN(r.pct))
+      .slice(0, 15);
+    const colors = withPct.map(r => r.pct >= 0 ? '#3ec97c' : '#f25c5c');
+    charts.level2YoY = new Chart(ctx, {
+      type: 'bar',
+      data: {
+        labels: withPct.map(r => r.productType),
+        datasets: [{ label: 'YoY % Change', data: withPct.map(r => r.pct), backgroundColor: colors }]
+      },
+      options: chartOptions()
+    });
+  }
+
+  // Generic renderer for the "Total vs <channel>" YoY% comparison charts (Segment / Level 2 / Vendor Brand)
+  // Color scale for YoY heatmaps: gray at 0%, ramping to bright green (positive) or bright red
+  // (negative), clamped at ±25% so a few extreme outliers don't wash out the rest of the map.
+  function treemapColor_(pct) {
+    if (pct === null || pct === undefined || isNaN(pct)) return '#3a3f4a';
+    const maxAbs = 25;
+    const clamped = Math.max(-maxAbs, Math.min(maxAbs, pct));
+    const t = Math.abs(clamped) / maxAbs;
+    const gray = [58, 63, 74];
+    const target = clamped >= 0 ? [34, 197, 94] : [239, 68, 68];
+    const r = Math.round(gray[0] + (target[0] - gray[0]) * t);
+    const g = Math.round(gray[1] + (target[1] - gray[1]) * t);
+    const b = Math.round(gray[2] + (target[2] - gray[2]) * t);
+    return 'rgb(' + r + ',' + g + ',' + b + ')';
+  }
+
+  // Generic treemap: box size = `sizeKey` (e.g. this year's revenue), box color = YoY% of
+  // `pctKey`/`pctPyKey` (e.g. revenue vs revenuePY, or ftp vs ftpPY). Uses d3's squarified
+  // treemap layout for the box positions, then renders plain positioned divs (no SVG/canvas needed).
+  function renderTreemap(containerId, rows, labelKey, sizeKey, pctKey, pctPyKey) {
+    const container = document.getElementById(containerId);
+    container.innerHTML = '';
+    const items = rows.filter(r => r[sizeKey] > 0);
+    if (items.length === 0) {
+      container.innerHTML = '<div style="color:var(--muted); font-size:12px; padding:10px;">No data.</div>';
+      return;
+    }
+    const width = container.clientWidth || 300;
+    const height = container.clientHeight || 260;
+
+    const root = d3.hierarchy({ children: items }).sum(d => d[sizeKey] || 0).sort((a, b) => b.value - a.value);
+    d3.treemap().size([width, height]).paddingInner(2).paddingOuter(1)(root);
+
+    root.leaves().forEach(node => {
+      const d = node.data;
+      const pct = pctDelta(d[pctKey], d[pctPyKey]);
+      const w = node.x1 - node.x0, h = node.y1 - node.y0;
+      const div = document.createElement('div');
+      div.className = 'treemap-cell';
+      div.style.left = node.x0 + 'px';
+      div.style.top = node.y0 + 'px';
+      div.style.width = w + 'px';
+      div.style.height = h + 'px';
+      div.style.backgroundColor = treemapColor_(pct);
+      const fontSize = Math.max(9, Math.min(15, Math.sqrt(w * h) / 9));
+      const pctText = (pct === null || isNaN(pct)) ? '—' : (pct >= 0 ? '+' : '') + pct.toFixed(1) + '%';
+      if (w > 30 && h > 24) {
+        div.innerHTML = '<div class="tm-label" style="font-size:' + fontSize + 'px;">' + d[labelKey] + '</div>' +
+          '<div class="tm-pct" style="font-size:' + Math.max(8, fontSize - 2) + 'px;">' + pctText + '</div>';
+      }
+      const diff = (d[pctKey] !== undefined && d[pctPyKey] !== undefined) ? (d[pctKey] - d[pctPyKey]) : null;
+      const diffText = (diff === null || isNaN(diff)) ? '' : ' | ' + (diff >= 0 ? '+' : '−') + fmtMoney(Math.abs(diff)) + ' YoY $ diff';
+      div.title = d[labelKey] + ': ' + fmtMoney(d[sizeKey]) + ' (' + pctText + ' YoY)' + diffText;
+      container.appendChild(div);
+    });
+  }
+
+  // Two-level nested treemap: one bordered "group box" per segment (sized by the segment's total
+  // revenue), with that segment's product types laid out as colored cells INSIDE its box — so all
+  // Level 2 types for a given segment are visually grouped together instead of mixed in one flat map.
+  // `segmentRows` is the level2BySegment structure: [{ segment, revenue, types: [...] }, ...].
+  function renderNestedTreemap(containerId, segmentRows, sizeKey, pctKey, pctPyKey) {
+    const container = document.getElementById(containerId);
+    container.innerHTML = '';
+    const segments = (segmentRows || [])
+      .map(seg => ({
+        name: seg.segment,
+        children: (seg.types || []).filter(t => t[sizeKey] > 0)
+      }))
+      .filter(seg => seg.children.length > 0);
+
+    if (segments.length === 0) {
+      container.innerHTML = '<div style="color:var(--muted); font-size:12px; padding:10px;">No data.</div>';
+      return;
+    }
+
+    const width = container.clientWidth || 300;
+    const height = container.clientHeight || 380;
+
+    const root = d3.hierarchy({ children: segments })
+      .sum(d => d[sizeKey] || 0)
+      .sort((a, b) => b.value - a.value);
+    d3.treemap()
+      .size([width, height])
+      .paddingOuter(3)
+      .paddingTop(d => d.depth === 1 ? 18 : 2)
+      .paddingInner(2)
+      (root);
+
+    // Draw the segment "group box" borders + labels first (depth 1 = segment nodes)
+    root.descendants().filter(d => d.depth === 1).forEach(node => {
+      const w = node.x1 - node.x0, h = node.y1 - node.y0;
+      const box = document.createElement('div');
+      box.className = 'treemap-group-box';
+      box.style.left = node.x0 + 'px';
+      box.style.top = node.y0 + 'px';
+      box.style.width = w + 'px';
+      box.style.height = h + 'px';
+      container.appendChild(box);
+
+      const label = document.createElement('div');
+      label.className = 'treemap-group-label';
+      label.style.left = node.x0 + 'px';
+      label.style.top = node.y0 + 'px';
+      label.style.width = w + 'px';
+      label.innerText = node.data.name;
+      container.appendChild(label);
+    });
+
+    // Draw the Level 2 product-type cells (leaves) on top, colored by YoY%
+    root.leaves().forEach(node => {
+      const d = node.data;
+      const pct = pctDelta(d[pctKey], d[pctPyKey]);
+      const w = node.x1 - node.x0, h = node.y1 - node.y0;
+      const div = document.createElement('div');
+      div.className = 'treemap-cell';
+      div.style.left = node.x0 + 'px';
+      div.style.top = node.y0 + 'px';
+      div.style.width = w + 'px';
+      div.style.height = h + 'px';
+      div.style.backgroundColor = treemapColor_(pct);
+      const fontSize = Math.max(8, Math.min(13, Math.sqrt(w * h) / 8));
+      const pctText = (pct === null || isNaN(pct)) ? '—' : (pct >= 0 ? '+' : '') + pct.toFixed(1) + '%';
+      if (w > 26 && h > 20) {
+        div.innerHTML = '<div class="tm-label" style="font-size:' + fontSize + 'px;">' + d.productType + '</div>' +
+          '<div class="tm-pct" style="font-size:' + Math.max(7, fontSize - 2) + 'px;">' + pctText + '</div>';
+      }
+      const diff = (d[pctKey] !== undefined && d[pctPyKey] !== undefined) ? (d[pctKey] - d[pctPyKey]) : null;
+      const diffText = (diff === null || isNaN(diff)) ? '' : ' | ' + (diff >= 0 ? '+' : '−') + fmtMoney(Math.abs(diff)) + ' YoY $ diff';
+      div.title = d.productType + ': ' + fmtMoney(d[sizeKey]) + ' (' + pctText + ' YoY)' + diffText;
+      container.appendChild(div);
+    });
+  }
+
+  function renderChannelCompareChart(canvasId, rows, labelA, labelB) {
+    const key = canvasId;
+    destroyChart(key);
+    const ctx = document.getElementById(canvasId);
+    if (!rows || rows.length === 0) return;
+    const top = rows.slice(0, 12);
+    charts[key] = new Chart(ctx, {
+      type: 'bar',
+      data: {
+        labels: top.map(r => r.category),
+        datasets: [
+          { label: labelA + ' YoY %', data: top.map(r => r.aPct), backgroundColor: '#5b8def' },
+          { label: labelB + ' YoY %', data: top.map(r => r.bPct), backgroundColor: '#f2994a' }
+        ]
+      },
+      options: chartOptions()
+    });
+  }
+
+  // Difference chart: channel's YoY% minus Total's YoY% per category — green if the channel is
+  // outperforming the overall site, red if it's lagging.
+  function renderDiffChart(canvasId, rows) {
+    const key = canvasId;
+    destroyChart(key);
+    const ctx = document.getElementById(canvasId);
+    if (!rows || rows.length === 0) return;
+    const withDiff = rows.map(r => ({ category: r.category, diff: (r.aPct !== null && r.bPct !== null) ? (r.bPct - r.aPct) : null }))
+      .filter(r => r.diff !== null && !isNaN(r.diff))
+      .slice(0, 12);
+    const colors = withDiff.map(r => r.diff >= 0 ? '#3ec97c' : '#f25c5c');
+    charts[key] = new Chart(ctx, {
+      type: 'bar',
+      data: {
+        labels: withDiff.map(r => r.category),
+        datasets: [{ label: 'Channel − Total Site (pts)', data: withDiff.map(r => r.diff), backgroundColor: colors }]
+      },
+      options: chartOptionsHorizontal_()
+    });
+  }
+
+  // The "Channel Performance vs Total Site" sections always compute both Non-Branded Paid Search
+  // and CSE comparisons server-side (they need Total Site + a channel side by side to compare).
+  // This narrows which of the two are actually SHOWN based on the Channel filter — e.g. selecting
+  // only "CSE" hides the Non-Branded Paid Search charts in these sections. Selecting neither (or
+  // both, or just "Total Site") shows both, since there's nothing to narrow to.
+  function applyChannelGroupVisibility_() {
+    const sel = currentFilters.channel || [];
+    const hasNbps = sel.indexOf('Non-Branded Paid Search') !== -1;
+    const hasCse = sel.indexOf('CSE') !== -1;
+    let showNbps = true, showCse = true;
+    if (hasNbps && !hasCse) { showCse = false; }
+    else if (hasCse && !hasNbps) { showNbps = false; }
+    document.querySelectorAll('[data-chgroup="Non-Branded Paid Search"]').forEach(el => {
+      el.style.display = showNbps ? '' : 'none';
+    });
+    document.querySelectorAll('[data-chgroup="CSE"]').forEach(el => {
+      el.style.display = showCse ? '' : 'none';
+    });
+  }
+
+  function renderTopProducts(rows) {
+    const body = document.getElementById('topProductsBody');
+    body.innerHTML = rows.map(r => {
+      const d = pctDelta(r.revenue, r.revenuePY);
+      const deltaText = (d === null || isNaN(d)) ? '—' : (d >= 0 ? '▲ ' : '▼ ') + Math.abs(d).toFixed(1) + '%';
+      const deltaColor = d === null || isNaN(d) ? 'var(--muted)' : (d >= 0 ? 'var(--good)' : 'var(--bad)');
+
+      const ftpD = pctDelta(r.ftp, r.ftpPY);
+      const ftpDeltaText = (ftpD === null || isNaN(ftpD)) ? '—' : (ftpD >= 0 ? '▲ ' : '▼ ') + Math.abs(ftpD).toFixed(1) + '%';
+      const ftpDeltaColor = ftpD === null || isNaN(ftpD) ? 'var(--muted)' : (ftpD >= 0 ? 'var(--good)' : 'var(--bad)');
+
+      const marginD = pctDelta(r.margin, r.marginPY);
+      const marginDeltaText = (marginD === null || isNaN(marginD)) ? '—' : (marginD >= 0 ? '▲ ' : '▼ ') + Math.abs(marginD).toFixed(1) + '%';
+      const marginDeltaColor = marginD === null || isNaN(marginD) ? 'var(--muted)' : (marginD >= 0 ? 'var(--good)' : 'var(--bad)');
+
+      return '<tr style="border-bottom:1px solid var(--panel-border);">' +
+        '<td style="padding:6px 8px;">' + r.productName + '</td>' +
+        '<td style="padding:6px 8px; color:var(--muted);">' + (r.segment || '—') + '</td>' +
+        '<td style="padding:6px 8px;">' + fmtMoney(r.revenue) + '</td>' +
+        '<td style="padding:6px 8px; color:' + deltaColor + ';">' + deltaText + '</td>' +
+        '<td style="padding:6px 8px;">' + fmtMoney(r.ftp) + '</td>' +
+        '<td style="padding:6px 8px; color:' + ftpDeltaColor + ';">' + ftpDeltaText + '</td>' +
+        '<td style="padding:6px 8px;">' + fmtMoney(r.margin) + '</td>' +
+        '<td style="padding:6px 8px; color:' + marginDeltaColor + ';">' + marginDeltaText + '</td>' +
+        '<td style="padding:6px 8px;">' + fmtNum(r.orders) + '</td>' +
+        '</tr>';
+    }).join('');
+  }
+
+  // suffix is 'Wow' or 'Yoy' — targets the corresponding always-visible section's elements
+  function renderSkaiAdGroupMoversSection(suffix, movers) {
+    const titleEl = document.getElementById('skaiMoversTitle' + suffix);
+    const clicksBody = document.getElementById('skaiClicksUpBody' + suffix);
+    const cpcBody = document.getElementById('skaiCpcUpBody' + suffix);
+    const mode = suffix === 'Yoy' ? 'yoy' : 'wow';
+
+    if (!movers || movers.note) {
+      titleEl.innerText = (movers && movers.note) ? movers.note : 'No data.';
+      clicksBody.innerHTML = '';
+      cpcBody.innerHTML = '';
+      return;
+    }
+
+    titleEl.innerText = mode === 'yoy'
+      ? 'Week ' + movers.compareWeeks[0] + ' (last year) → Week ' + movers.compareWeeks[1] + ' (this year)'
+      : 'Week ' + movers.compareWeeks[0] + ' → Week ' + movers.compareWeeks[1];
+
+    clicksBody.innerHTML = movers.clicksUp.length ? movers.clicksUp.map(m =>
+      '<tr style="border-bottom:1px solid var(--panel-border);">' +
+      '<td style="padding:6px 8px;">' + m.adGroupName + '</td>' +
+      '<td style="padding:6px 8px; color:var(--muted);">' + m.campaignName + '</td>' +
+      '<td style="padding:6px 8px; color:var(--muted);">' + (m.channel || '—') + '</td>' +
+      '<td style="padding:6px 8px;">' + fmtNum(m.clicksFrom) + ' → ' + fmtNum(m.clicksTo) + '</td>' +
+      '<td style="padding:6px 8px; color:var(--good);">▲ ' + m.clicksPct.toFixed(1) + '%</td>' +
+      '<td style="padding:6px 8px;">' + (m.cpcFrom !== null && m.cpcTo !== null ? '$' + m.cpcFrom.toFixed(2) + ' → $' + m.cpcTo.toFixed(2) : '—') + '</td>' +
+      '</tr>'
+    ).join('') : '<tr><td style="padding:6px 8px; color:var(--muted);" colspan="6">No click increases in range.</td></tr>';
+
+    cpcBody.innerHTML = movers.cpcUp.length ? movers.cpcUp.map(m =>
+      '<tr style="border-bottom:1px solid var(--panel-border);">' +
+      '<td style="padding:6px 8px;">' + m.adGroupName + '</td>' +
+      '<td style="padding:6px 8px; color:var(--muted);">' + m.campaignName + '</td>' +
+      '<td style="padding:6px 8px; color:var(--muted);">' + (m.channel || '—') + '</td>' +
+      '<td style="padding:6px 8px;">$' + m.cpcFrom.toFixed(2) + ' → $' + m.cpcTo.toFixed(2) + '</td>' +
+      '<td style="padding:6px 8px; color:var(--bad);">▲ ' + m.cpcPct.toFixed(1) + '%</td>' +
+      '<td style="padding:6px 8px;">' + fmtNum(m.clicksFrom) + ' → ' + fmtNum(m.clicksTo) + '</td>' +
+      '</tr>'
+    ).join('') : '<tr><td style="padding:6px 8px; color:var(--muted);" colspan="6">No CPC increases in range.</td></tr>';
+  }
+
+  function chartOptions() {
+    return {
+      responsive: true,
+      maintainAspectRatio: false,
+      plugins: { legend: { labels: { color: '#e8eaed', font: { size: 11 } } } },
+      scales: {
+        x: { ticks: { color: '#9aa0ac', font: { size: 10 } }, grid: { color: '#262a34' } },
+        y: { ticks: { color: '#9aa0ac', font: { size: 10 } }, grid: { color: '#262a34' } }
+      }
+    };
+  }
+
+  function chartOptionsHorizontal_() {
+    return {
+      indexAxis: 'y',
+      responsive: true,
+      maintainAspectRatio: false,
+      plugins: { legend: { labels: { color: '#e8eaed', font: { size: 11 } } } },
+      scales: {
+        x: { ticks: { color: '#9aa0ac', font: { size: 10 } }, grid: { color: '#262a34' } },
+        y: { ticks: { color: '#9aa0ac', font: { size: 10 } }, grid: { color: '#262a34' } }
+      }
+    };
+  }
+
+  function chartOptionsDualAxis_(secondaryLabel) {
+    return {
+      responsive: true,
+      maintainAspectRatio: false,
+      plugins: { legend: { labels: { color: '#e8eaed', font: { size: 11 } } } },
+      scales: {
+        x: { ticks: { color: '#9aa0ac', font: { size: 10 } }, grid: { color: '#262a34' } },
+        y: { position: 'left', ticks: { color: '#9aa0ac', font: { size: 10 } }, grid: { color: '#262a34' } },
+        y1: { position: 'right', ticks: { color: '#9aa0ac', font: { size: 10 }, callback: v => v + '%' }, grid: { display: false }, title: { display: true, text: secondaryLabel, color: '#9aa0ac', font: { size: 10 } } }
+      }
+    };
+  }
+
+  function generateReport() {
+    document.getElementById('reportSpinner').style.display = 'inline';
+    document.getElementById('reportText').innerText = '';
+    document.getElementById('reportLink').innerHTML = '';
+    google.script.run.withSuccessHandler(function(res) {
+      document.getElementById('reportSpinner').style.display = 'none';
+      if (res.error) {
+        document.getElementById('reportText').innerText = res.error;
+        return;
+      }
+      document.getElementById('reportText').innerText = res.text;
+      document.getElementById('reportLink').innerHTML = '<a class="doc-link" href="' + res.docUrl + '" target="_blank">Open as Google Doc →</a>';
+    }).withFailureHandler(function(err) {
+      document.getElementById('reportSpinner').style.display = 'none';
+      document.getElementById('reportText').innerText = 'Error: ' + (err.message || err);
+    }).generateSummaryReport(currentFilters);
+  }
+
+  init();
+</script>
+<div style="position:fixed;right:14px;bottom:14px;z-index:9999;background:rgba(10,12,14,.88);color:#fff;font:600 11px/1.2 system-ui,sans-serif;padding:8px 12px;border-radius:999px;letter-spacing:.04em;border:1px solid rgba(255,255,255,.18)">SAMPLE DATA &middot; names and figures are illustrative</div>
+</body>
+</html>
