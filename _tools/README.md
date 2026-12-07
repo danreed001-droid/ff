@@ -6,6 +6,7 @@ Run everything from the repo root. The site lives in `portfolio/`.
 | Script | What it does |
 |---|---|
 | `python3 -I _tools/build_online.py` | Rebuilds `portfolio/online.html` (online marketing version) from `portfolio/index.html` (paid search version). Run after every edit to index.html. |
+| `python3 -I _tools/build_analyst.py` | Rebuilds `portfolio/analyst.html` (business analyst / BI / reporting version: dashboards first, analyst-focused fit cards and skills). Run after every edit to index.html. |
 | `python3 -I _tools/ngram/gen.py` | Regenerates the sample data in `portfolio/demos/ngram-trends.html` from `ngram/src.html`. |
 | `node _tools/rec_*.js` | Records clips into `portfolio/clips/NAME.mp4` + `.jpg` (Playwright screencast + ffmpeg). `rec.js` holds `record(name, file, opts, script)`; file is relative to `portfolio/demos/` (use `../work/x.html` for work pages). |
 | `node _tools/check.js` | Desktop and mobile check: console errors and horizontal overflow. |
