@@ -1,0 +1,28 @@
+const {record}=require('./rec.js');
+record('ngram','ngram-trends.html',{},async h=>{
+ const p=h.p;
+ const typ=async s=>{for(const c of s){await p.keyboard.type(c);await p.waitForTimeout(90);}};
+ await h.wait(600);
+ await h.scroll(330,900);
+ await h.to('#trend-chips button[data-key="1gram::motorcycle"]',{pause:500});
+ await h.to('#trend-chips button[data-key="1gram::jacket"]',{pause:600});
+ await h.to('#trend-search',{pause:200});await typ('heated g');await h.wait(500);
+ await h.to('#trend-search-results button[data-key="2gram::heated gloves"]',{pause:900});
+ await h.to('#trend-search',{pause:200});await typ('mesh j');await h.wait(500);
+ await h.to('#trend-search-results button[data-key="2gram::mesh jacket"]',{pause:1400});
+ await h.to('#trend-metric-toggle button[data-metric="roas"]',{pause:1200});
+ await h.to('#trend-metric-toggle button[data-metric="impressions"]',{pause:1100});
+ await h.to('#trend-metric-toggle button[data-metric="cost"]',{pause:600});
+ await h.scroll(await p.evaluate(()=>document.querySelector('#bubbleChart').getBoundingClientRect().top+scrollY-200),1300);
+ await h.to('#size-toggle button[data-size="2gram"]',{pause:1300});
+ await h.move(1000,520,25,700);
+ await h.scroll(await p.evaluate(()=>document.querySelector('#grid').getBoundingClientRect().top+scrollY-120),1500);
+ await h.to('#metric-toggle button[data-metric="conv_value"]',{pause:1000});
+ await h.to('#metric-toggle button[data-metric="roas"]',{pause:1000});
+ await h.to('#color-scale-toggle button[data-scale="row"]',{pause:1300});
+ await h.to('#metric-toggle button[data-metric="cost"]',{pause:600});
+ await h.to('#color-scale-toggle button[data-scale="global"]',{pause:600});
+ await h.scroll(0,1300);
+ await h.to('#brand-toggle button[data-brand="site_b"]',{pause:1300});
+ await h.to('#brand-toggle button[data-brand="site_a"]',{pause:800});
+}).then(()=>process.exit(0)).catch(e=>{console.error(e);process.exit(1)});

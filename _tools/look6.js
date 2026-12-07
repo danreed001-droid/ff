@@ -1,0 +1,14 @@
+const {chromium}=require('playwright');const http=require('http'),fs=require('fs'),path=require('path');
+const D=require('path').join(__dirname,'../portfolio');const T={'.html':'text/html','.jpg':'image/jpeg','.mp4':'video/mp4','.svg':'image/svg+xml'};
+const srv=http.createServer((q,r)=>{let f=path.join(D,decodeURIComponent(q.url.split('?')[0]));if(f.endsWith('/'))f+='index.html';fs.readFile(f,(e,d)=>{if(e){r.writeHead(404);r.end();return}r.writeHead(200,{'content-type':T[path.extname(f)]||''});r.end(d)})}).listen(8773);
+(async()=>{const b=await chromium.launch();const errs=[],bad=[];
+ const p=await b.newPage({viewport:{width:1280,height:800}});p.on('pageerror',e=>errs.push(e.message));p.on('response',r=>{if(r.status()>=400)bad.push(r.status()+' '+r.url())});
+ await p.goto('http://localhost:8773/');await p.waitForTimeout(3500);
+ await p.evaluate(()=>{document.documentElement.style.scrollBehavior='auto';scrollTo(0,document.querySelector('.reel').offsetTop-260)});await p.waitForTimeout(2500);await p.screenshot({path:'R1.png'});
+ const x1=await p.evaluate(()=>document.getElementById('reel').style.transform);await p.waitForTimeout(1500);const x2=await p.evaluate(()=>document.getElementById('reel').style.transform);
+ await p.evaluate(()=>document.querySelector('#more').scrollIntoView());await p.waitForTimeout(1500);await p.screenshot({path:'R2.png'});
+ const links=await p.evaluate(()=>[...document.querySelectorAll('a[href]')].map(a=>a.getAttribute('href')).filter(h=>/^https?:/.test(h)));
+ const m=await b.newPage({viewport:{width:390,height:844}});await m.goto('http://localhost:8773/');await m.waitForTimeout(3500);await m.screenshot({path:'R3.png'});
+ await m.evaluate(()=>{document.documentElement.style.scrollBehavior='auto';scrollTo(0,document.querySelector('.reel').offsetTop-80)});await m.waitForTimeout(1500);await m.screenshot({path:'R4.png'});
+ const sw=await m.evaluate(()=>document.documentElement.scrollWidth);
+ console.log(JSON.stringify({errs,bad,x1,x2,links,sw}));await b.close();srv.close();})();

@@ -1,0 +1,901 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>N-gram spend trends · sample data</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<script>
+(function(){
+  try {
+    var stored = localStorage.getItem('ngram-theme');
+    document.documentElement.dataset.theme = (stored === 'light' || stored === 'dark') ? stored : 'dark';
+  } catch(e){
+    document.documentElement.dataset.theme = 'dark';
+  }
+})();
+</script>
+<style>
+:root{
+  --bg:#FAF9F5; --surface:#FFFFFF; --surface-2:#F3F1EA;
+  --border:rgba(28,24,14,0.10); --border-strong:rgba(28,24,14,0.20);
+  --text-primary:#1C1A14; --text-secondary:#6B6659; --text-muted:#9C9686;
+  --accent:#3452C4; --accent-bg:#EAEDFA;
+  --cost-1:#FDF3EF; --cost-2:#F5C9B4; --cost-3:#E68F5C; --cost-4:#C2591E; --cost-5:#7A360F;
+  --impr-1:#EEF4FC; --impr-2:#B9D4F3; --impr-3:#6DA3E6; --impr-4:#2E6BC7; --impr-5:#173F7A;
+  --conv-1:#EDF7F1; --conv-2:#A9DEC0; --conv-3:#5CBB8A; --conv-4:#278C5C; --conv-5:#0F5738;
+  --roas-1:#EEEDFE; --roas-2:#CECBF6; --roas-3:#AFA9EC; --roas-4:#7F77DD; --roas-5:#534AB7;
+  --ctr-1:#FBEAF0; --ctr-2:#F4C0D1; --ctr-3:#ED93B1; --ctr-4:#D4537E; --ctr-5:#993556;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#15140F; --surface:#1D1B15; --surface-2:#26241B;
+    --border:rgba(255,255,255,0.10); --border-strong:rgba(255,255,255,0.20);
+    --text-primary:#F2EFE6; --text-secondary:#B8B3A2; --text-muted:#7E7A6A;
+    --accent:#8CA0F2; --accent-bg:#232A45;
+    --cost-1:#241A13; --cost-2:#4A2E1B; --cost-3:#8A4A20; --cost-4:#D0742F; --cost-5:#F4A468;
+    --impr-1:#131C29; --impr-2:#1E3654; --impr-3:#2D5C90; --impr-4:#4C87CB; --impr-5:#8FB6E8;
+    --conv-1:#12211A; --conv-2:#1C3E2C; --conv-3:#2C6B47; --conv-4:#48A16D; --conv-5:#84CBA0;
+    --roas-1:#1E1B33; --roas-2:#332C57; --roas-3:#4F459C; --roas-4:#8079DE; --roas-5:#BDB8F2;
+    --ctr-1:#2E1620; --ctr-2:#4F2536; --ctr-3:#8A3E5E; --ctr-4:#C96690; --ctr-5:#EDA8C4;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#15140F; --surface:#1D1B15; --surface-2:#26241B;
+  --border:rgba(255,255,255,0.10); --border-strong:rgba(255,255,255,0.20);
+  --text-primary:#F2EFE6; --text-secondary:#B8B3A2; --text-muted:#7E7A6A;
+  --accent:#8CA0F2; --accent-bg:#232A45;
+  --cost-1:#241A13; --cost-2:#4A2E1B; --cost-3:#8A4A20; --cost-4:#D0742F; --cost-5:#F4A468;
+  --impr-1:#131C29; --impr-2:#1E3654; --impr-3:#2D5C90; --impr-4:#4C87CB; --impr-5:#8FB6E8;
+  --conv-1:#12211A; --conv-2:#1C3E2C; --conv-3:#2C6B47; --conv-4:#48A16D; --conv-5:#84CBA0;
+  --roas-1:#1E1B33; --roas-2:#332C57; --roas-3:#4F459C; --roas-4:#8079DE; --roas-5:#BDB8F2;
+  --ctr-1:#2E1620; --ctr-2:#4F2536; --ctr-3:#8A3E5E; --ctr-4:#C96690; --ctr-5:#EDA8C4;
+}
+*{box-sizing:border-box;}
+body{
+  margin:0; background:var(--bg); color:var(--text-primary);
+  font-family:'IBM Plex Sans',system-ui,sans-serif; padding:1.5rem 16px 3rem;
+}
+.wrap{max-width:1100px; margin:0 auto;}
+h1{font-size:22px; font-weight:500; margin:0 0 4px;}
+h3{font-size:16px; font-weight:500; margin:0 0 4px;}
+.sub{color:var(--text-secondary); font-size:14px; margin:0 0 1.5rem;}
+.sr-only{position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0,0,0,0);}
+.sample{display:inline-block; font-size:11px; letter-spacing:.06em; text-transform:uppercase; color:var(--accent); background:var(--accent-bg); border-radius:999px; padding:3px 9px; margin-bottom:8px;}
+
+.kpis{display:grid; grid-template-columns:repeat(auto-fit,minmax(160px,1fr)); gap:12px; margin-bottom:1.5rem;}
+.kpi{background:var(--surface-2); border-radius:8px; padding:1rem;}
+.kpi .label{font-size:12px; color:var(--text-secondary); margin-bottom:6px;}
+.kpi .value{font-size:20px; font-weight:500; font-family:'IBM Plex Mono',monospace;}
+
+.controls{
+  position:sticky; top:env(safe-area-inset-top,0px); z-index:5; background:var(--bg);
+  display:flex; flex-wrap:wrap; gap:12px; align-items:center;
+  padding:10px 0; margin-bottom:1.5rem; border-bottom:1px solid var(--border);
+}
+.seg{display:inline-flex; border:1px solid var(--border-strong); border-radius:8px; overflow:hidden;}
+.seg button{
+  border:none; background:var(--surface); color:var(--text-secondary);
+  font-family:inherit; font-size:13px; padding:7px 12px; cursor:pointer;
+}
+.seg button + button{border-left:1px solid var(--border-strong);}
+.seg button.active{background:var(--accent); color:#fff;}
+.search-box{
+  flex:1; min-width:160px; max-width:260px; height:34px; border-radius:8px;
+  border:1px solid var(--border-strong); background:var(--surface); color:var(--text-primary);
+  font-family:inherit; font-size:13px; padding:0 10px;
+}
+select.month-select{
+  height:34px; border-radius:8px; border:1px solid var(--border-strong);
+  background:var(--surface); color:var(--text-primary);
+  font-family:inherit; font-size:13px; padding:0 8px;
+}
+.legend{display:flex; align-items:center; gap:8px; font-size:12px; color:var(--text-muted); margin-left:auto;}
+.legend .swatches{display:flex; height:10px; width:80px; border-radius:3px; overflow:hidden;}
+.legend .swatches span{flex:1;}
+
+.panel{background:var(--surface); border:1px solid var(--border); border-radius:12px; padding:1.1rem 1.25rem; margin-bottom:1.5rem;}
+.panel-sub{font-size:13px; color:var(--text-secondary); margin:0 0 12px;}
+.panel-controls{display:flex; flex-wrap:wrap; gap:10px; align-items:center; margin-bottom:12px;}
+.chart-box{position:relative; width:100%;}
+.empty-hint{color:var(--text-muted); font-size:13px; padding:1.5rem 0; text-align:center;}
+
+.chip-row{display:flex; flex-wrap:wrap; gap:6px; margin-bottom:10px;}
+.chip{display:inline-flex; align-items:center; gap:6px; background:var(--surface-2); border-radius:999px; padding:4px 6px 4px 10px; font-size:12px;}
+.chip .dot{width:8px; height:8px; border-radius:50%; flex:none;}
+.chip button{border:none; background:none; color:var(--text-muted); cursor:pointer; font-size:14px; padding:0 4px; line-height:1;}
+
+.trend-search-wrap{position:relative; width:100%; max-width:280px;}
+.search-dropdown{
+  position:absolute; top:calc(100% + 4px); left:0; right:0; z-index:6;
+  background:var(--surface); border:1px solid var(--border-strong); border-radius:8px;
+  max-height:220px; overflow-y:auto; box-shadow:0 4px 16px rgba(0,0,0,0.12);
+}
+.search-item{
+  display:flex; width:100%; align-items:center; justify-content:space-between; gap:8px;
+  border:none; background:none; text-align:left; font-family:inherit; font-size:13px;
+  color:var(--text-primary); padding:7px 10px; cursor:pointer;
+}
+.search-item:hover:not(:disabled){background:var(--surface-2);}
+.search-item:disabled{color:var(--text-muted); cursor:default;}
+.search-item .search-size{font-size:11px; color:var(--text-muted); flex:none;}
+.search-empty{padding:8px 10px; font-size:13px; color:var(--text-muted);}
+
+.gradient-row{display:flex; align-items:center; gap:10px; flex-wrap:wrap; font-size:12px; color:var(--text-secondary);}
+.gradient-row input[type=color]{width:28px; height:28px; border:1px solid var(--border-strong); border-radius:6px; padding:0; background:none; cursor:pointer;}
+.gradient-row .stop-label{display:flex; flex-direction:column; align-items:center; gap:4px;}
+.reset-btn{border:1px solid var(--border-strong); background:var(--surface); color:var(--text-secondary); border-radius:8px; padding:5px 10px; font-size:12px; cursor:pointer; font-family:inherit;}
+
+.grid-wrap{overflow-x:auto; max-height:70vh; overflow-y:auto; border:1px solid var(--border); border-radius:8px;}
+table{border-collapse:collapse; width:100%; min-width:640px; font-family:'IBM Plex Mono',monospace; font-size:12px;}
+thead th{
+  position:sticky; top:0; background:var(--bg); text-align:right;
+  font-family:'IBM Plex Sans',sans-serif; font-weight:500; color:var(--text-secondary);
+  font-size:12px; padding:6px 8px; border-bottom:1px solid var(--border-strong); z-index:2;
+}
+thead th:first-child, tbody td:first-child{
+  text-align:left; position:sticky; left:0; background:var(--bg);
+  font-family:'IBM Plex Sans',sans-serif; padding-right:16px; min-width:170px;
+}
+thead th:first-child{z-index:3;}
+tbody td{padding:4px 8px; text-align:right; white-space:nowrap; color:var(--text-primary);}
+tbody tr[data-phrase]{cursor:pointer;}
+tbody tr:hover td{outline:1px solid var(--border-strong); outline-offset:-1px;}
+tbody tr.pinned td:first-child{border-left:3px solid var(--accent); padding-left:9px;}
+.pin-dot{display:inline-block; width:8px; height:8px; border-radius:50%; margin-right:6px; visibility:hidden;}
+tr.pinned .pin-dot{visibility:visible;}
+.rank{color:var(--text-muted); font-family:'IBM Plex Mono',monospace; font-size:11px; margin-right:6px;}
+.ngram-name{font-weight:500;}
+.empty-note{color:var(--text-muted); font-size:13px; padding:2rem 0; text-align:center;}
+.hint{color:var(--text-muted); font-size:12px; margin:6px 0 0;}
+</style>
+
+</head>
+<body>
+<div class="wrap">
+  <h2 class="sr-only" id="sr-summary">Heatmap, trend lines, a cost-versus-conversion-value bubble chart, and a stacked breakdown of top search-term n-grams by cost, impressions, or conversion value.</h2>
+  <div style="display:flex; align-items:flex-start; justify-content:space-between; gap:12px;">
+    <div>
+      <span class="sample">Sample data · made-up numbers</span>
+      <h1>N-gram spend trends</h1>
+      <p class="sub" id="sub-line">Top phrases by cost, conversion value, or impressions &middot; select rows below to trend them</p>
+    </div>
+    <div class="seg" id="theme-toggle" style="flex:none;">
+      <button data-theme="dark" class="active">Dark</button>
+      <button data-theme="light">Light</button>
+    </div>
+  </div>
+
+  <div class="seg" id="brand-toggle" style="margin-bottom:1rem;"></div>
+
+  <div class="kpis" id="kpis"></div>
+
+  <div class="controls">
+    <div class="seg" id="size-toggle"></div>
+    <div class="seg" id="metric-toggle">
+      <button data-metric="cost" class="active">Cost</button>
+      <button data-metric="conv_value">Conv. value</button>
+      <button data-metric="impressions">Impressions</button>
+      <button data-metric="roas">ROAS</button>
+      <button data-metric="ctr">CTR</button>
+    </div>
+    <input class="search-box" id="filter" type="text" placeholder="Filter phrases&hellip;">
+    <div class="seg" id="color-scale-toggle">
+      <button data-scale="global" class="active">Color: all rows</button>
+      <button data-scale="row">Color: per row</button>
+    </div>
+    <div class="legend">
+      <span>low</span>
+      <span class="swatches" id="legend-swatches"></span>
+      <span>high</span>
+    </div>
+  </div>
+
+  <div class="panel">
+    <h3>Trend lines</h3>
+    <p class="panel-sub">Search for phrases to add (across all n-gram sizes), or click rows in the table below &mdash; up to 8 at once.</p>
+    <div class="panel-controls">
+      <div class="trend-search-wrap">
+        <input class="search-box" id="trend-search" type="text" placeholder="Search phrases to add&hellip;" autocomplete="off" style="max-width:280px;">
+        <div class="search-dropdown" id="trend-search-results" hidden></div>
+      </div>
+    </div>
+    <div class="panel-controls">
+      <div class="seg" id="trend-metric-toggle">
+        <button data-metric="cost" class="active">Cost</button>
+        <button data-metric="conv_value">Conv. value</button>
+        <button data-metric="impressions">Impressions</button>
+        <button data-metric="roas">ROAS</button>
+        <button data-metric="ctr">CTR</button>
+      </div>
+    </div>
+    <div class="chip-row" id="trend-chips"></div>
+    <div class="chart-box" id="trend-chart-wrap" style="height:280px;">
+      <canvas id="trendChart" role="img" aria-label="Line chart comparing selected phrases over time"></canvas>
+    </div>
+    <p class="empty-hint" id="trend-empty">No phrases selected yet &mdash; click any row in the table to add it here.</p>
+  </div>
+
+  <div class="panel">
+    <h3>Cost vs. conversion value</h3>
+    <p class="panel-sub">Bubble size = impressions &middot; color = ROAS (conv. value &divide; cost)</p>
+    <div class="panel-controls">
+      <select class="month-select" id="bubble-month"></select>
+      <label style="display:flex; align-items:center; gap:6px; font-size:13px; color:var(--text-secondary);">
+        <input type="checkbox" id="bubble-selected-only"> Selected phrases only
+      </label>
+      <div class="gradient-row" id="gradient-editor"></div>
+      <button class="reset-btn" id="gradient-reset">Reset colors</button>
+    </div>
+    <div class="chart-box" id="bubble-chart-wrap" style="height:360px;">
+      <canvas id="bubbleChart" role="img" aria-label="Bubble chart of cost versus conversion value, sized by impressions, colored by ROAS"></canvas>
+    </div>
+    <p class="hint" id="bubble-hint"></p>
+  </div>
+
+  <div class="panel">
+    <h3>Top 50 breakdown</h3>
+    <p class="panel-sub">Top 50 phrases by the selected metric (from the filter above) plus an Others band, by month.</p>
+    <div class="panel-controls">
+      <div class="seg" id="stacked-mode-toggle">
+        <button data-mode="absolute" class="active">Absolute</button>
+        <button data-mode="percent">100% share</button>
+      </div>
+    </div>
+    <div class="chart-box" id="stacked-chart-wrap" style="height:320px;">
+      <canvas id="stackedChart" role="img" aria-label="Stacked bar chart of the top 50 phrases plus others, by month"></canvas>
+    </div>
+    <p class="empty-hint" id="stacked-roas-note" hidden>ROAS and CTR can&rsquo;t be stacked &mdash; they aren&rsquo;t additive across phrases. Pick Cost, Conv. value, or Impressions above to see this breakdown.</p>
+  </div>
+
+  <div class="grid-wrap">
+    <table id="grid">
+      <thead><tr id="grid-head"></tr></thead>
+      <tbody id="grid-body"></tbody>
+    </table>
+    <div class="empty-note" id="empty-note" hidden>No phrases match that filter.</div>
+  </div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<script>
+const PAYLOAD = __DATA__;
+const BRANDS = PAYLOAD.brands || ['Report'];
+const BRAND_LABELS = PAYLOAD.brandLabels || {};
+
+const RAMPS = {
+  cost:        ['--cost-1','--cost-2','--cost-3','--cost-4','--cost-5'],
+  impressions: ['--impr-1','--impr-2','--impr-3','--impr-4','--impr-5'],
+  conv_value:  ['--conv-1','--conv-2','--conv-3','--conv-4','--conv-5'],
+  roas:        ['--roas-1','--roas-2','--roas-3','--roas-4','--roas-5'],
+  ctr:         ['--ctr-1','--ctr-2','--ctr-3','--ctr-4','--ctr-5'],
+};
+const SERIES_COLORS_LIGHT = ['#2a78d6','#eb6834','#1baf7a','#eda100','#e87ba4','#008300','#6250d6','#e34948'];
+const SERIES_COLORS_DARK  = ['#3987e5','#d95926','#199e70','#c98500','#d55181','#008300','#9085e9','#e66767'];
+const AXIS_MUTED = '#898781';
+
+let SERIES_COLORS, GRID_LINE;
+function isDarkTheme(){ return document.documentElement.dataset.theme !== 'light'; }
+function computeThemeColors(){
+  const dark = isDarkTheme();
+  SERIES_COLORS = dark ? SERIES_COLORS_DARK : SERIES_COLORS_LIGHT;
+  GRID_LINE = dark ? '#2c2c2a' : '#e1e0d9';
+}
+computeThemeColors();
+
+function syncThemeButtons(){
+  const theme = isDarkTheme() ? 'dark' : 'light';
+  document.querySelectorAll('#theme-toggle button').forEach(b => b.classList.toggle('active', b.dataset.theme === theme));
+}
+function applyTheme(theme){
+  document.documentElement.dataset.theme = theme;
+  try { localStorage.setItem('ngram-theme', theme); } catch(e){}
+  computeThemeColors();
+  syncThemeButtons();
+  renderAll();
+  applyPinnedHighlight();
+  renderTrendChart();
+}
+document.getElementById('theme-toggle').addEventListener('click', e => {
+  const btn = e.target.closest('button'); if (!btn) return;
+  applyTheme(btn.dataset.theme);
+});
+
+let DATA, SIZES, SIZE_LABELS, PHRASE_INDEX;
+
+let state = { brand: BRANDS[0], size: null, metric: 'cost', filter: '' };
+let trendMetric = 'cost';
+let selected = new Set();
+let bubbleMonth = 'all';
+let bubbleSelectedOnly = false;
+let stackedMode = 'absolute';
+let colorScale = 'global';
+const STACKED_TOP_N = 50;
+let gradientColors = ['#e34948', '#eda100', '#1baf7a', '#008300'];
+let trendChart = null, bubbleChart = null, stackedChart = null;
+
+function colorFor(idx){ return SERIES_COLORS[idx % SERIES_COLORS.length]; }
+
+function fmtMoney(v){ return '$' + Math.round(v).toLocaleString(); }
+function fmtInt(v){ return Math.round(v).toLocaleString(); }
+function fmt(metric, v){
+  if (metric === 'impressions') return fmtInt(v);
+  if (metric === 'roas') return (Math.round(v * 100) / 100).toLocaleString();
+  if (metric === 'ctr') return (v * 100).toFixed(2) + '%';
+  return fmtMoney(v);
+}
+
+function getRampRGB(metric, t){
+  const vars = RAMPS[metric];
+  const cs = getComputedStyle(document.documentElement);
+  const stops = vars.map(v => cs.getPropertyValue(v).trim());
+  const n = stops.length - 1;
+  const pos = Math.max(0, Math.min(1, t)) * n;
+  const i = Math.min(n - 1, Math.floor(pos));
+  const frac = pos - i;
+  const c0 = hexToRgb(stops[i]), c1 = hexToRgb(stops[i + 1]);
+  return [
+    Math.round(c0[0] + (c1[0] - c0[0]) * frac),
+    Math.round(c0[1] + (c1[1] - c0[1]) * frac),
+    Math.round(c0[2] + (c1[2] - c0[2]) * frac),
+  ];
+}
+function hexToRgb(hex){
+  hex = hex.replace('#','');
+  return [parseInt(hex.slice(0,2),16), parseInt(hex.slice(2,4),16), parseInt(hex.slice(4,6),16)];
+}
+function relativeLuminance([r,g,b]){ return (0.299*r + 0.587*g + 0.114*b) / 255; }
+
+function gradientColorAt(t){
+  const stops = gradientColors;
+  const n = stops.length - 1;
+  const pos = Math.max(0, Math.min(1, t)) * n;
+  const i = Math.min(n - 1, Math.floor(pos));
+  const frac = pos - i;
+  const c0 = hexToRgb(stops[i]), c1 = hexToRgb(stops[i + 1]);
+  const r = Math.round(c0[0] + (c1[0] - c0[0]) * frac);
+  const g = Math.round(c0[1] + (c1[1] - c0[1]) * frac);
+  const b = Math.round(c0[2] + (c1[2] - c0[2]) * frac);
+  return `rgb(${r},${g},${b})`;
+}
+
+function ratioSeries(numerator, denominator){
+  return denominator.map((den, i) => den > 0 ? numerator[i] / den : 0);
+}
+
+function phraseData(sizeKey, phrase){
+  const bucket = DATA[sizeKey];
+  const d = bucket && bucket.ngrams[phrase];
+  if (!d) return null;
+  return {
+    cost: d.cost, impressions: d.impressions, conv_value: d.conv_value,
+    roas: ratioSeries(d.conv_value, d.cost),
+    ctr: d.clicks ? ratioSeries(d.clicks, d.impressions) : d.impressions.map(() => 0),
+  };
+}
+
+function getMetricSeries(bucket, phrase, metric){
+  const d = bucket.ngrams[phrase];
+  if (metric === 'roas'){
+    const vals = ratioSeries(d.conv_value, d.cost);
+    const totalCost = d.cost.reduce((a,b)=>a+b,0);
+    const totalConv = d.conv_value.reduce((a,b)=>a+b,0);
+    return { vals, total: totalCost > 0 ? totalConv / totalCost : 0 };
+  }
+  if (metric === 'ctr'){
+    const clicks = d.clicks || d.impressions.map(() => 0);
+    const vals = ratioSeries(clicks, d.impressions);
+    const totalClicks = clicks.reduce((a,b)=>a+b,0);
+    const totalImpr = d.impressions.reduce((a,b)=>a+b,0);
+    return { vals, total: totalImpr > 0 ? totalClicks / totalImpr : 0 };
+  }
+  const vals = d[metric];
+  return { vals, total: vals.reduce((a,b)=>a+b,0) };
+}
+
+function buildSizeToggle(){
+  const el = document.getElementById('size-toggle');
+  el.innerHTML = SIZES.map(s =>
+    `<button data-size="${s}" class="${s === state.size ? 'active' : ''}">${SIZE_LABELS[s] || s}</button>`
+  ).join('');
+}
+
+function loadBrand(brand){
+  DATA = PAYLOAD.data[brand];
+  SIZES = DATA.sizes || ['1gram','2gram'];
+  SIZE_LABELS = DATA.size_labels || {};
+  PHRASE_INDEX = SIZES.flatMap(s => Object.keys(DATA[s].ngrams).map(phrase => ({ size: s, phrase })));
+  state.brand = brand;
+  state.size = SIZES[0];
+  selected.clear();
+  bubbleMonth = 'all';
+}
+
+function buildBrandToggle(){
+  const el = document.getElementById('brand-toggle');
+  if (BRANDS.length < 2){ el.style.display = 'none'; return; }
+  el.innerHTML = BRANDS.map(b =>
+    `<button data-brand="${b}" class="${b === state.brand ? 'active' : ''}">${BRAND_LABELS[b] || b}</button>`
+  ).join('');
+}
+document.getElementById('brand-toggle').addEventListener('click', e => {
+  const btn = e.target.closest('button'); if (!btn) return;
+  const brand = btn.dataset.brand;
+  if (!PAYLOAD.data[brand]) return;
+  loadBrand(brand);
+  document.querySelectorAll('#brand-toggle button').forEach(b => b.classList.toggle('active', b === btn));
+  bootstrapForBrand();
+});
+
+function renderKPIs(){
+  const meta = DATA.meta || {};
+  const el = document.getElementById('kpis');
+  const cards = [
+    { label: 'Unique search terms analyzed', value: fmtInt(meta.unique_terms || 0) },
+  ];
+  SIZES.forEach(s => {
+    const n = (meta.unique_by_size || {})[s] || 0;
+    cards.push({ label: `Unique ${SIZE_LABELS[s] || s} phrases`, value: fmtInt(n) });
+  });
+  el.innerHTML = cards.map(c => `<div class="kpi"><div class="label">${c.label}</div><div class="value">${c.value}</div></div>`).join('');
+
+  if (meta.date_range){
+    document.getElementById('sub-line').textContent =
+      `Top ${meta.top_n || ''} phrases by cost, conversion value, or impressions, ${meta.date_range} · select rows below to trend them`;
+    document.getElementById('sr-summary').textContent =
+      `Heatmap, trend lines, a cost-versus-conversion-value bubble chart, and a stacked breakdown of top search-term n-grams, ${meta.date_range}.`;
+  }
+}
+
+function renderLegend(){
+  const el = document.getElementById('legend-swatches');
+  el.innerHTML = '';
+  for (let i = 0; i <= 6; i++){
+    const span = document.createElement('span');
+    const [r,g,b] = getRampRGB(state.metric, i / 6);
+    span.style.background = `rgb(${r},${g},${b})`;
+    el.appendChild(span);
+  }
+}
+
+function currentPhrases(){
+  const bucket = DATA[state.size];
+  const q = state.filter.trim().toLowerCase();
+  let phrases;
+  if (q){
+    phrases = Object.keys(bucket.ngrams)
+      .filter(g => g.includes(q))
+      .map(g => ({ g, total: getMetricSeries(bucket, g, state.metric).total }))
+      .sort((a,b) => b.total - a.total)
+      .map(r => r.g);
+  } else if (state.metric === 'roas' || state.metric === 'ctr'){
+    phrases = Object.keys(bucket.ngrams)
+      .map(g => ({ g, total: getMetricSeries(bucket, g, state.metric).total }))
+      .sort((a,b) => b.total - a.total)
+      .map(r => r.g);
+  } else {
+    phrases = bucket.top[state.metric];
+  }
+  return phrases;
+}
+
+function renderTable(){
+  const bucket = DATA[state.size];
+  const phrases = currentPhrases();
+
+  document.querySelectorAll('#size-toggle button').forEach(b => b.classList.toggle('active', b.dataset.size === state.size));
+  document.querySelectorAll('#metric-toggle button').forEach(b => b.classList.toggle('active', b.dataset.metric === state.metric));
+
+  const head = document.getElementById('grid-head');
+  head.innerHTML = '<th>Phrase</th>' + DATA.months.map(m => `<th>${m}</th>`).join('') + '<th>Total</th>';
+
+  const body = document.getElementById('grid-body');
+  const emptyNote = document.getElementById('empty-note');
+  document.getElementById('grid').style.display = phrases.length ? '' : 'none';
+  emptyNote.hidden = phrases.length > 0;
+
+  if (!phrases.length){ body.innerHTML = ''; return; }
+
+  let globalMax = 0;
+  const rows = phrases.map(g => {
+    const { vals, total } = getMetricSeries(bucket, g, state.metric);
+    globalMax = Math.max(globalMax, ...vals);
+    return { g, vals, total, rowMax: Math.max(...vals) };
+  });
+
+  renderLegend();
+
+  body.innerHTML = rows.map((row, idx) => {
+    const scaleMax = colorScale === 'row' ? row.rowMax : globalMax;
+    const cells = row.vals.map(v => {
+      const t = scaleMax > 0 ? v / scaleMax : 0;
+      const rgb = getRampRGB(state.metric, t);
+      const fg = relativeLuminance(rgb) < 0.55 ? '#fff' : 'var(--text-primary)';
+      return `<td style="background:rgb(${rgb[0]},${rgb[1]},${rgb[2]}); color:${fg};">${fmt(state.metric, v)}</td>`;
+    }).join('');
+    return `<tr data-phrase="${row.g.replace(/"/g,'&quot;')}"><td><span class="pin-dot"></span><span class="rank">${idx+1}</span><span class="ngram-name">${row.g}</span></td>${cells}<td>${fmt(state.metric, row.total)}</td></tr>`;
+  }).join('');
+
+  applyPinnedHighlight();
+}
+
+function applyPinnedHighlight(){
+  const keys = [...selected];
+  document.querySelectorAll('#grid-body tr[data-phrase]').forEach(tr => tr.classList.remove('pinned'));
+  keys.forEach((key, idx) => {
+    const [sizeKey, phrase] = key.split('::');
+    if (sizeKey !== state.size) return;
+    const tr = document.querySelector(`#grid-body tr[data-phrase="${CSS.escape(phrase)}"]`);
+    if (!tr) return;
+    tr.classList.add('pinned');
+    const dot = tr.querySelector('.pin-dot');
+    if (dot) dot.style.background = colorFor(idx);
+  });
+}
+
+function addSelection(key){
+  if (selected.has(key)) return true;
+  if (selected.size >= 8){
+    const empty = document.getElementById('trend-empty');
+    empty.hidden = false;
+    empty.textContent = 'You can compare up to 8 phrases at once — remove one first.';
+    return false;
+  }
+  selected.add(key);
+  return true;
+}
+
+document.getElementById('grid-body').addEventListener('click', e => {
+  const tr = e.target.closest('tr[data-phrase]'); if (!tr) return;
+  const phrase = tr.dataset.phrase;
+  const key = `${state.size}::${phrase}`;
+  if (selected.has(key)){
+    selected.delete(key);
+  } else if (!addSelection(key)){
+    return;
+  }
+  applyPinnedHighlight();
+  renderTrendChips();
+  renderTrendChart();
+  if (bubbleSelectedOnly) renderBubbleChart();
+});
+
+const trendSearchInput = document.getElementById('trend-search');
+const trendSearchResults = document.getElementById('trend-search-results');
+
+trendSearchInput.addEventListener('input', () => {
+  const q = trendSearchInput.value.trim().toLowerCase();
+  if (!q){ trendSearchResults.hidden = true; trendSearchResults.innerHTML = ''; return; }
+  const matches = PHRASE_INDEX.filter(p => p.phrase.includes(q)).slice(0, 20);
+  trendSearchResults.innerHTML = matches.length ? matches.map(m => {
+    const key = `${m.size}::${m.phrase}`;
+    const already = selected.has(key);
+    return `<button type="button" class="search-item" data-key="${key.replace(/"/g,'&quot;')}" ${already ? 'disabled' : ''}>` +
+           `<span>${m.phrase}</span><span class="search-size">${SIZE_LABELS[m.size] || m.size}${already ? ' ✓' : ''}</span></button>`;
+  }).join('') : '<div class="search-empty">No matches</div>';
+  trendSearchResults.hidden = false;
+});
+
+trendSearchResults.addEventListener('click', e => {
+  const btn = e.target.closest('button[data-key]'); if (!btn) return;
+  if (!addSelection(btn.dataset.key)) return;
+  applyPinnedHighlight();
+  renderTrendChips();
+  renderTrendChart();
+  if (bubbleSelectedOnly) renderBubbleChart();
+  trendSearchInput.value = '';
+  trendSearchResults.hidden = true;
+});
+
+document.addEventListener('click', e => {
+  if (!e.target.closest('.trend-search-wrap')) trendSearchResults.hidden = true;
+});
+
+function renderTrendChips(){
+  const row = document.getElementById('trend-chips');
+  const keys = [...selected];
+  row.innerHTML = keys.map((key, idx) => {
+    const [, phrase] = key.split('::');
+    return `<span class="chip"><span class="dot" style="background:${colorFor(idx)}"></span>${phrase}<button data-key="${key.replace(/"/g,'&quot;')}" aria-label="Remove ${phrase}">&times;</button></span>`;
+  }).join('');
+}
+document.getElementById('trend-chips').addEventListener('click', e => {
+  const btn = e.target.closest('button'); if (!btn) return;
+  selected.delete(btn.dataset.key);
+  applyPinnedHighlight();
+  renderTrendChips();
+  renderTrendChart();
+  if (bubbleSelectedOnly) renderBubbleChart();
+});
+
+function renderTrendChart(){
+  const keys = [...selected];
+  const emptyEl = document.getElementById('trend-empty');
+  const wrap = document.getElementById('trend-chart-wrap');
+  if (!keys.length){
+    emptyEl.hidden = false;
+    emptyEl.textContent = 'No phrases selected yet — click any row in the table to add it here.';
+    wrap.style.display = 'none';
+    if (trendChart){ trendChart.destroy(); trendChart = null; }
+    return;
+  }
+  emptyEl.hidden = true;
+  wrap.style.display = '';
+
+  const datasets = keys.map((key, idx) => {
+    const [sizeKey, phrase] = key.split('::');
+    const d = phraseData(sizeKey, phrase);
+    const c = colorFor(idx);
+    return {
+      label: `${phrase} (${SIZE_LABELS[sizeKey] || sizeKey})`,
+      data: d ? d[trendMetric] : DATA.months.map(() => 0),
+      borderColor: c, backgroundColor: c, tension: 0.25, pointRadius: 3, borderWidth: 2,
+    };
+  });
+
+  const cfg = {
+    type: 'line',
+    data: { labels: DATA.months, datasets },
+    options: {
+      responsive: true, maintainAspectRatio: false,
+      plugins: { legend: { display: false } },
+      scales: {
+        x: { grid: { display: false }, ticks: { color: AXIS_MUTED } },
+        y: { grid: { color: GRID_LINE }, ticks: {
+          color: AXIS_MUTED,
+          callback: v => trendMetric === 'roas' ? v.toFixed(1) : trendMetric === 'ctr' ? (v * 100).toFixed(1) + '%' : (trendMetric === 'impressions' ? fmtInt(v) : '$' + fmtInt(v))
+        } },
+      },
+    },
+  };
+  if (trendChart) trendChart.destroy();
+  trendChart = new Chart(document.getElementById('trendChart'), cfg);
+}
+
+document.getElementById('trend-metric-toggle').addEventListener('click', e => {
+  const btn = e.target.closest('button'); if (!btn) return;
+  trendMetric = btn.dataset.metric;
+  document.querySelectorAll('#trend-metric-toggle button').forEach(b => b.classList.toggle('active', b === btn));
+  renderTrendChart();
+});
+
+function buildBubbleMonthSelect(){
+  const sel = document.getElementById('bubble-month');
+  sel.innerHTML = '<option value="all">All (sum)</option>' +
+    DATA.months.map((m, i) => `<option value="${i}">${m}</option>`).join('');
+  sel.value = bubbleMonth;
+}
+
+function bubbleDataset(){
+  const bucket = DATA[state.size];
+  const q = state.filter.trim().toLowerCase();
+  let phrases = Object.keys(bucket.ngrams);
+  if (q) phrases = phrases.filter(g => g.includes(q));
+
+  if (bubbleSelectedOnly){
+    const prefix = state.size + '::';
+    const selectedForSize = new Set([...selected].filter(k => k.startsWith(prefix)).map(k => k.slice(prefix.length)));
+    phrases = phrases.filter(g => selectedForSize.has(g));
+  }
+
+  const rows = phrases.map(g => {
+    const d = bucket.ngrams[g];
+    let cost, conv, impr;
+    if (bubbleMonth === 'all'){
+      cost = d.cost.reduce((a,b)=>a+b,0);
+      conv = d.conv_value.reduce((a,b)=>a+b,0);
+      impr = d.impressions.reduce((a,b)=>a+b,0);
+    } else {
+      const i = Number(bubbleMonth);
+      cost = d.cost[i]; conv = d.conv_value[i]; impr = d.impressions[i];
+    }
+    return { g, cost, conv, impr, roas: cost > 0 ? conv / cost : 0 };
+  }).filter(r => r.cost > 0 || r.conv > 0 || r.impr > 0);
+
+  const CAP = 250;
+  rows.sort((a,b) => b.cost - a.cost);
+  const capped = rows.length > CAP && !q && !bubbleSelectedOnly ? rows.slice(0, CAP) : rows;
+  const hint = document.getElementById('bubble-hint');
+  if (bubbleSelectedOnly && !capped.length){
+    hint.textContent = 'No selected phrases in this n-gram size — pick some in the table below, or switch size.';
+  } else if (capped.length < rows.length){
+    hint.textContent = `Showing top ${CAP} by cost — filter above to narrow further.`;
+  } else {
+    hint.textContent = `${capped.length.toLocaleString()} phrase${capped.length === 1 ? '' : 's'} shown.`;
+  }
+  return capped;
+}
+
+function renderBubbleChart(){
+  const rows = bubbleDataset();
+  if (!rows.length){
+    if (bubbleChart){ bubbleChart.destroy(); bubbleChart = null; }
+    return;
+  }
+  let maxImpr = Math.max(...rows.map(r => r.impr), 1);
+  let maxRoas = Math.max(...rows.map(r => r.roas), 0.01);
+
+  const points = rows.map(r => ({
+    x: r.cost, y: r.conv,
+    r: 4 + Math.sqrt(r.impr / maxImpr) * 22,
+    _label: r.g, _impr: r.impr, _roas: r.roas,
+  }));
+
+  const cfg = {
+    type: 'bubble',
+    data: { datasets: [{
+      data: points,
+      backgroundColor: points.map(p => {
+        const t = maxRoas > 0 ? p._roas / maxRoas : 0;
+        return gradientColorAt(t).replace('rgb(', 'rgba(').replace(')', ',0.75)');
+      }),
+      borderColor: 'rgba(0,0,0,0.15)', borderWidth: 1,
+    }]},
+    options: {
+      responsive: true, maintainAspectRatio: false,
+      plugins: {
+        legend: { display: false },
+        tooltip: { callbacks: { label: ctx => {
+          const p = ctx.raw;
+          return `${p._label}: ${fmtMoney(p.x)} cost, ${fmtMoney(p.y)} conv. value, ${fmtInt(p._impr)} impr, ROAS ${p._roas.toFixed(2)}`;
+        } } },
+      },
+      scales: {
+        x: { title: { display: true, text: 'Cost', color: AXIS_MUTED }, grid: { color: GRID_LINE }, ticks: { color: AXIS_MUTED, callback: v => '$' + fmtInt(v) } },
+        y: { title: { display: true, text: 'Conv. value', color: AXIS_MUTED }, grid: { color: GRID_LINE }, ticks: { color: AXIS_MUTED, callback: v => '$' + fmtInt(v) } },
+      },
+    },
+  };
+  if (bubbleChart) bubbleChart.destroy();
+  bubbleChart = new Chart(document.getElementById('bubbleChart'), cfg);
+}
+function buildGradientEditor(){
+  const el = document.getElementById('gradient-editor');
+  const labels = ['Low ROAS', '', '', 'High ROAS'];
+  el.innerHTML = gradientColors.map((c, i) =>
+    `<span class="stop-label"><input type="color" data-idx="${i}" value="${c}">${labels[i] ? `<span>${labels[i]}</span>` : ''}</span>`
+  ).join('');
+}
+document.getElementById('gradient-editor').addEventListener('input', e => {
+  const input = e.target.closest('input[type=color]'); if (!input) return;
+  gradientColors[Number(input.dataset.idx)] = input.value;
+  renderBubbleChart();
+});
+document.getElementById('gradient-reset').addEventListener('click', () => {
+  gradientColors = ['#e34948', '#eda100', '#1baf7a', '#008300'];
+  buildGradientEditor();
+  renderBubbleChart();
+});
+document.getElementById('bubble-month').addEventListener('change', e => {
+  bubbleMonth = e.target.value;
+  renderBubbleChart();
+});
+document.getElementById('bubble-selected-only').addEventListener('change', e => {
+  bubbleSelectedOnly = e.target.checked;
+  renderBubbleChart();
+});
+document.getElementById('stacked-mode-toggle').addEventListener('click', e => {
+  const btn = e.target.closest('button'); if (!btn) return;
+  stackedMode = btn.dataset.mode;
+  document.querySelectorAll('#stacked-mode-toggle button').forEach(b => b.classList.toggle('active', b === btn));
+  renderStackedChart();
+});
+document.getElementById('color-scale-toggle').addEventListener('click', e => {
+  const btn = e.target.closest('button'); if (!btn) return;
+  colorScale = btn.dataset.scale;
+  document.querySelectorAll('#color-scale-toggle button').forEach(b => b.classList.toggle('active', b === btn));
+  renderTable();
+});
+
+function renderStackedChart(){
+  const wrap = document.getElementById('stacked-chart-wrap');
+  const note = document.getElementById('stacked-roas-note');
+  if (state.metric === 'roas' || state.metric === 'ctr'){
+    if (stackedChart){ stackedChart.destroy(); stackedChart = null; }
+    wrap.style.display = 'none';
+    note.hidden = false;
+    return;
+  }
+  wrap.style.display = '';
+  note.hidden = true;
+
+  const bucket = DATA[state.size];
+  const q = state.filter.trim().toLowerCase();
+  let phrases = Object.keys(bucket.ngrams);
+  if (q) phrases = phrases.filter(g => g.includes(q));
+
+  const withTotals = phrases.map(g => {
+    const arr = bucket.ngrams[g][state.metric];
+    return { g, total: arr.reduce((a,b)=>a+b,0), arr };
+  }).sort((a,b) => b.total - a.total);
+
+  const top = withTotals.slice(0, STACKED_TOP_N);
+  const rest = withTotals.slice(STACKED_TOP_N);
+
+  const rows = top.map(row => ({ label: row.g, arr: row.arr }));
+  if (rest.length){
+    const othersArr = DATA.months.map((_, mi) => rest.reduce((sum,r) => sum + r.arr[mi], 0));
+    rows.push({ label: `Others (${rest.length})`, arr: othersArr });
+  }
+  const monthTotals = DATA.months.map((_, mi) => rows.reduce((sum, r) => sum + r.arr[mi], 0));
+
+  const datasets = rows.map((row, idx) => {
+    const data = stackedMode === 'percent'
+      ? row.arr.map((v, mi) => monthTotals[mi] > 0 ? (v / monthTotals[mi]) * 100 : 0)
+      : row.arr;
+    return {
+      label: row.label, data, _raw: row.arr,
+      backgroundColor: idx < top.length ? colorFor(idx) : '#9C9686', stack: 's',
+    };
+  });
+
+  const cfg = {
+    type: 'bar',
+    data: { labels: DATA.months, datasets },
+    options: {
+      responsive: true, maintainAspectRatio: false,
+      plugins: {
+        legend: { position: 'bottom', labels: { color: AXIS_MUTED, boxWidth: 10, font: { size: 11 } } },
+        tooltip: { callbacks: { label: ctx => {
+          const raw = ctx.dataset._raw[ctx.dataIndex];
+          return stackedMode === 'percent'
+            ? `${ctx.dataset.label}: ${ctx.raw.toFixed(1)}% (${fmt(state.metric, raw)})`
+            : `${ctx.dataset.label}: ${fmt(state.metric, ctx.raw)}`;
+        } } },
+      },
+      scales: {
+        x: { stacked: true, grid: { display: false }, ticks: { color: AXIS_MUTED } },
+        y: {
+          stacked: true, max: stackedMode === 'percent' ? 100 : undefined,
+          grid: { color: GRID_LINE },
+          ticks: { color: AXIS_MUTED, callback: v => stackedMode === 'percent' ? v + '%' : fmt(state.metric, v) },
+        },
+      },
+    },
+  };
+  if (stackedChart) stackedChart.destroy();
+  stackedChart = new Chart(document.getElementById('stackedChart'), cfg);
+}
+
+function renderAll(){
+  renderTable();
+  renderBubbleChart();
+  renderStackedChart();
+}
+
+function bootstrapForBrand(){
+  buildSizeToggle();
+  buildBubbleMonthSelect();
+  renderKPIs();
+  renderAll();
+  // Demo: start with the three biggest phrases already trended, so the
+  // line chart is never empty on first look.
+  (DATA[state.size].top.cost || []).slice(0, 3).forEach(g => selected.add(`${state.size}::${g}`));
+  applyPinnedHighlight();
+  renderTrendChips();
+  renderTrendChart();
+}
+
+document.getElementById('size-toggle').addEventListener('click', e => {
+  const btn = e.target.closest('button'); if (!btn) return;
+  state.size = btn.dataset.size;
+  renderAll();
+});
+document.getElementById('metric-toggle').addEventListener('click', e => {
+  const btn = e.target.closest('button'); if (!btn) return;
+  state.metric = btn.dataset.metric;
+  renderAll();
+});
+document.getElementById('filter').addEventListener('input', e => {
+  state.filter = e.target.value;
+  renderAll();
+});
+
+syncThemeButtons();
+loadBrand(PAYLOAD.currentBrand && PAYLOAD.data[PAYLOAD.currentBrand] ? PAYLOAD.currentBrand : BRANDS[0]);
+buildBrandToggle();
+buildGradientEditor();
+bootstrapForBrand();
+</script>
+</body>
+</html>
