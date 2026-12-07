@@ -208,8 +208,14 @@ nav.top .wrap{display:flex;align-items:center;gap:20px;height:62px}
 .tool li{margin-bottom:4px}
 .tool li b{color:var(--ink);font-weight:600}
 .tool .file{font:500 .74rem/1.4 "JetBrains Mono",monospace;color:var(--mute);margin-top:auto}
-pre.code{margin:0;background:light-dark(#0b1836,#060e22);color:#dbe5ff;border-radius:10px;padding:16px 18px;overflow-x:auto;font:400 .78rem/1.6 "JetBrains Mono",monospace;border:1px solid var(--line)}
-pre.code .k{color:#ffd257}pre.code .c{color:#8394bd}pre.code .s{color:#8fd3ff}
+.flow{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.flow-h{grid-column:1/-1;font:600 .72rem/1.3 "JetBrains Mono",monospace;letter-spacing:.08em;text-transform:uppercase;color:var(--mute)}
+.fstep{background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:12px;display:flex;flex-direction:column;gap:4px;min-width:0}
+.fstep span{width:22px;height:22px;border-radius:50%;background:var(--g);color:var(--on);display:grid;place-items:center;font:700 .72rem/1 "JetBrains Mono",monospace}
+.fstep b{font:600 .92rem/1.25 "Space Grotesk",sans-serif}
+.fstep small{color:var(--mute);font-size:.8rem;line-height:1.35}
+.fstep.bad{grid-column:1/-1;border-color:color-mix(in srgb,var(--red) 45%,transparent);background:color-mix(in srgb,var(--red) 8%,var(--panel2))}
+.fstep.bad span{background:var(--red);color:#fff}
 table.out{width:100%;border-collapse:collapse;font-size:.82rem;min-width:440px}
 table.out th{text-align:left;font:600 .66rem/1 "JetBrains Mono",monospace;letter-spacing:.1em;text-transform:uppercase;color:var(--mute);padding:0 8px 8px;border-bottom:1px solid var(--line)}
 table.out td{padding:8px;border-bottom:1px solid var(--line);vertical-align:top}
@@ -288,6 +294,7 @@ footer p{color:var(--mute);max-width:56ch}
   .cap .acts{flex-direction:row;flex-wrap:wrap}
 }
 @media (max-width:600px){
+  .flow{grid-template-columns:1fr}
   .wrap{padding:0 16px}
   section{padding-top:72px}
   .stats,.bstats{grid-template-columns:1fr 1fr}
@@ -348,7 +355,7 @@ footer p{color:var(--mute);max-width:56ch}
   <div class="stats">
     <div><b class="num" data-count="272">272</b><span>changes reviewed and merged in 10 weeks</span></div>
     <div><b class="num" data-count="698">698</b><span>automated tests guarding the numbers</span></div>
-    <div><b class="num" data-count="5">5</b><span>Python tools for search ads, about 5,500 lines</span></div>
+    <div><b class="num" data-count="5">5</b><span>Python tools that automate search ad work</span></div>
     <div><b class="num" data-count="70">70</b><span>reports, dashboards and tools published</span></div>
   </div>
 </div></header>
@@ -507,7 +514,6 @@ footer p{color:var(--mute);max-width:56ch}
         <div><dt>What I built</dt><dd>A version-controlled engine in Python with 11 GitHub Actions workflows: daily data fetch, settlement of past calls, a scanner, a watchdog and backups. A test reproduces a published board exactly, so any drift fails before it ships.</dd></div>
         <div><dt>Takeaway</dt><dd>The same pattern makes any recurring marketing report trustworthy: AI for reading and judgment, code for every number, tests in between.</dd></div>
       </dl>
-      <p style="margin-top:20px"><a class="btn" href="https://github.com/danreed001-droid/NIBII" target="_blank" rel="noopener">See the code on GitHub ↗</a></p>
     </div>
     <div class="visual">
       <h4>The split that keeps it reliable</h4>
@@ -547,20 +553,16 @@ footer p{color:var(--mute);max-width:56ch}
           <li><b>Brand check:</b> a brand in the term but not in the campaign is forced to the top.</li>
           <li><b>Output:</b> a full audit, 1 to 3-gram tabs and a bulk-upload tab of exact negatives. Runs on all CPU cores.</li>
         </ul>
-        <span class="file">negative2000.py · ~500 lines · desktop app (Tkinter)</span>
+        <span class="file">Desktop app · exports an Excel audit and an upload-ready negatives tab</span>
       </div>
       <div style="display:flex;flex-direction:column;gap:14px;min-width:0">
-<pre class="code"><span class="c"># Layer 1: fuzzy · Layer 2: token overlap · Layer 3: TF-IDF</span>
-<span class="k">if</span> fuzz.ratio(tc, gc) &gt;= <span class="s">80</span> <span class="k">or</span> fuzz.partial_ratio(tm, gm) &gt; <span class="s">90</span>:
-    shielded = <span class="k">True</span>
-<span class="k">elif</span> token_overlap(term, target) &gt;= <span class="s">0.5</span>:
-    shielded = <span class="k">True</span>
-<span class="k">elif</span> tfidf_cache.get((term, target), <span class="s">0</span>) &gt;= <span class="s">0.30</span>:
-    shielded = <span class="k">True</span>
-
-<span class="k">if not</span> shielded:
-    <span class="k">if</span> convs == <span class="s">0</span> <span class="k">and</span> cost &gt; TARGET_CPA * <span class="s">0.7</span>:
-        score += <span class="s">50</span>   <span class="c"># high spend, no conversions</span></pre>
+<div class="flow" aria-label="How a search term is judged">
+          <div class="flow-h">A term is protected if any layer matches what the ad group sells</div>
+          <div class="fstep"><span>1</span><b>Close spelling</b><small>fuzzy match to the keyword, 80%+</small></div>
+          <div class="fstep"><span>2</span><b>Shared words</b><small>half the words overlap, after stemming</small></div>
+          <div class="fstep"><span>3</span><b>Same meaning</b><small>text similarity above 0.30</small></div>
+          <div class="fstep bad"><span>!</span><b>Not protected: score the waste</b><small>no conversions and cost above 70% of target CPA, or CPA above 1.5× target</small></div>
+        </div>
         <div class="scroll-x"><table class="out">
           <thead><tr><th>Search term</th><th>Cost</th><th>Result</th></tr></thead>
           <tbody>
@@ -570,7 +572,7 @@ footer p{color:var(--mute);max-width:56ch}
             <tr><td>motorcycle gloves free shipping coupon</td><td class="m">$62.40</td><td class="m tag-ok">Shielded · fuzzy match to keyword</td></tr>
           </tbody>
         </table></div>
-        <span class="file">Real output from the scoring function, run on made-up search terms.</span>
+        <span class="file">Sample output on made-up search terms.</span>
       </div>
     </article>
 
@@ -585,7 +587,7 @@ footer p{color:var(--mute);max-width:56ch}
         <div><span>Kuryakyn Right Grip w/ Boss</span><span>27 chars</span></div>
         <div><span>Astars SMX 6 Drystar Boots</span><span>26 chars</span></div>
       </div>
-      <span class="file">AD_WRITER.py · ~1,600 lines · no installs needed · exports CSV, TSV or Excel</span>
+      <span class="file">Desktop app · exports CSV, TSV or Excel</span>
     </article>
 
     <article class="tool wide">
@@ -600,28 +602,28 @@ footer p{color:var(--mute);max-width:56ch}
         <li><b>Headlines:</b> fills Headlines 1 to 3 using the headline writer.</li>
         <li><b>Review:</b> writes a tab of uncertain splits for a human check.</li>
       </ul>
-      <span class="file">VT-Builder6.py · ~2,900 lines · two-tab desktop app with a keyword refiner</span>
+      <span class="file">Two-tab desktop app with a keyword refiner</span>
     </article>
 
     <article class="tool">
       <div class="tg"><span class="chip g">N-grams</span><span class="chip">Google Colab</span><span class="chip">gspread</span></div>
       <h3>Search-term n-gram pipeline</h3>
       <p>Pick a site from a dropdown, upload its search-terms export, and it rolls every term into 1 to 4-word n-grams by month: cost, impressions, conversion value and clicks. It reads 300,000 rows at a time, keeps the top 4,000 per metric, and writes the result to a Google Sheet that a web app reads.</p>
-      <span class="file">colab_update_sheet.py · ~340 lines</span>
+      <span class="file">Runs in Google Colab · writes to Google Sheets</span>
     </article>
 
     <article class="tool">
       <div class="tg"><span class="chip g">Anomalies</span><span class="chip">openpyxl</span><span class="chip">HTML report</span></div>
       <h3>Cost and impression movers report</h3>
       <p>Builds a movers report from the cached n-gram sheet: which phrases moved past a threshold this period. It turns each month into a daily rate so short and long months compare fairly, and says plainly when coverage can't be verified instead of guessing.</p>
-      <span class="file">ngram_anomaly_from_sheet.py · ~170 lines · command line</span>
+      <span class="file">Reads the n-gram sheet · writes an HTML report</span>
     </article>
 
     <article class="tool">
       <div class="tg"><span class="chip g">Why it matters</span></div>
       <h3>What these add up to</h3>
       <p>Search-term mining, negatives, ad copy and builds are the four slowest recurring jobs in a large paid search account. Each tool turns hours of manual work into one run with a reviewable output, and keeps the judgment calls in front of a person.</p>
-      <span class="file">Code walkthroughs available on request</span>
+      <span class="file">Happy to demo any of these live</span>
     </article>
   </div>
 </div></section>
@@ -684,7 +686,7 @@ footer p{color:var(--mute);max-width:56ch}
   <span class="eyebrow">Contact</span>
   <h2>Let's talk.</h2>
   <p>Open to Online Marketing Manager, Analyst and Specialist roles. Happy to walk through any of this work, the dashboards or the Python tools in detail.</p>
-  <p style="margin-top:24px;display:flex;gap:10px;flex-wrap:wrap"><a class="btn pri" href="https://github.com/danreed001-droid" target="_blank" rel="noopener">GitHub ↗</a><a class="btn" href="#dashboards">See the dashboards</a></p>
+  <p style="margin-top:24px;display:flex;gap:10px;flex-wrap:wrap"><a class="btn pri" href="#dashboards">See the dashboards</a><a class="btn" href="#cases">Read the case studies</a></p>
   <p class="fine">Client dashboards are shown on generated sample data; site, vendor and product names in them are illustrative. Backtest figures are backtests, not live results.</p>
 </div></footer>
 
@@ -749,7 +751,7 @@ function show(id,focus){
   const V=x.c?[["In action","@"+x.c],...x.v]:x.v;
   setImg(V[0][1],x.t+": "+x.d);
   const views=V.length>1?`<div class="views">${V.map((v,i)=>`<button type="button" aria-pressed="${i===0}" data-f="${v[1]}">${esc(v[0])}</button>`).join("")}</div>`:"";
-  const acts=x.u?`<a class="btn pri" href="${x.u}">Open live demo</a>`:`<a class="btn" href="https://github.com/danreed001-droid/NIBII" target="_blank" rel="noopener">Code on GitHub ↗</a>`;
+  const acts=x.u?`<a class="btn pri" href="${x.u}">Open live demo</a>`:"";
   cap.setAttribute("aria-labelledby","tab-"+x.id);
   cap.innerHTML=`<div><h3>${esc(x.t)} ${x.sample?'<span class="sample">Sample data</span>':''}</h3><p>${esc(x.d)}</p>${views}</div><div class="acts">${acts}</div>`;
   cap.querySelectorAll(".views button").forEach(b=>b.addEventListener("click",()=>{cap.querySelectorAll(".views button").forEach(o=>o.setAttribute("aria-pressed",o===b));setImg(b.dataset.f,x.t+": "+b.textContent);}));
