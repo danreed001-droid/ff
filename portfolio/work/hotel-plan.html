@@ -1,0 +1,710 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>La Tua Villas Comeback Plan</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&display=swap">
+<style>
+/* Layout: one readable column; sticky tab bar; idea cards in a single stack, each a checklist. Palette: Prampram sea-green ink + Bolga-basket ochre. */
+:root{
+  --bg:#f5f7f4; --surface:#ffffff; --ink:#14302b; --muted:#566a64; --line:#d9e2dd;
+  --sea:#0f6b5c; --sea-soft:#e2f0eb; --ochre:#b8741a; --ochre-soft:#f7ead6;
+  --good:#1f7a3f; --good-soft:#e1f2e6;
+  --display:"Bricolage Grotesque", "Avenir Next", "Segoe UI", system-ui, sans-serif;
+  --body:"Atkinson Hyperlegible", "Segoe UI", system-ui, sans-serif;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#0e1715; --surface:#15211e; --ink:#e4eeea; --muted:#9db1aa; --line:#2a3b37;
+  --sea:#4cc2a9; --sea-soft:#163a33; --ochre:#e7a24a; --ochre-soft:#3a2a14;
+  --good:#5fd08a; --good-soft:#173524; color-scheme:dark }}
+:root[data-theme="dark"]{
+  --bg:#0e1715; --surface:#15211e; --ink:#e4eeea; --muted:#9db1aa; --line:#2a3b37;
+  --sea:#4cc2a9; --sea-soft:#163a33; --ochre:#e7a24a; --ochre-soft:#3a2a14;
+  --good:#5fd08a; --good-soft:#173524; color-scheme:dark }
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font-family:var(--body);font-size:16px;line-height:1.55;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:0 64px}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--bg)}
+.wrap{max-width:860px;margin:0 auto}
+h1,h2,h3{font-family:var(--display);text-wrap:balance;line-height:1.15;margin:0}
+h1{font-size:clamp(2rem,6vw,3.1rem);font-weight:800;letter-spacing:-.02em}
+h2{font-size:1.75rem;font-weight:800;letter-spacing:-.01em}
+h3{font-size:1.15rem;font-weight:700}
+p{margin:0}
+a{color:var(--sea)}
+a:focus-visible,button:focus-visible,input:focus-visible,label:focus-within{outline:2px solid var(--ochre);outline-offset:2px}
+.eyebrow{font-size:.78rem;letter-spacing:.09em;text-transform:uppercase;font-weight:700;color:var(--ochre)}
+header.hero{padding-block:40px 24px;display:grid;gap:14px}
+.hero p.lede{font-size:1.12rem;max-width:62ch;color:var(--muted)}
+.progress{display:grid;gap:6px;max-width:520px}
+.bar{height:12px;border-radius:99px;background:var(--line);overflow:hidden}
+.bar>i{display:block;height:100%;width:0;background:var(--sea);transition:width .3s}
+.progress small{color:var(--muted);font-variant-numeric:tabular-nums}
+nav.tabs{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--bg);border-bottom:1px solid var(--line);
+  display:flex;gap:4px;overflow-x:auto;padding-block:8px;margin-bottom:8px;scrollbar-width:none}
+nav.tabs a{flex:none;text-decoration:none;color:var(--ink);font-weight:700;font-size:.92rem;padding:7px 12px;border-radius:99px}
+nav.tabs a:hover{background:var(--sea-soft)}
+section{padding-block:36px 8px;display:grid;gap:18px;scroll-margin-top:60px}
+.sec-head{display:grid;gap:8px}
+.sec-head p{color:var(--muted);max-width:65ch}
+.rules{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(230px,1fr))}
+.rule{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:14px 16px;display:grid;gap:4px;min-width:0}
+.rule b{font-family:var(--display);font-size:1.02rem}
+.rule span{color:var(--muted);font-size:.95rem}
+.callout{background:var(--ochre-soft);border-radius:10px;padding:14px 16px;display:grid;gap:6px}
+.callout b{font-family:var(--display)}
+ul.check{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+ul.check li label{display:grid;grid-template-columns:22px 1fr;gap:10px;align-items:start;cursor:pointer;padding:6px 8px;border-radius:8px}
+ul.check li label:hover{background:var(--sea-soft)}
+ul.check input{width:20px;height:20px;margin:2px 0 0;accent-color:var(--sea);cursor:pointer}
+ul.check input:checked+span{color:var(--muted);text-decoration:line-through;text-decoration-color:var(--line)}
+.filters{display:flex;flex-wrap:wrap;gap:6px}
+.chip{border:1px solid var(--line);background:var(--surface);color:var(--ink);font:inherit;font-size:.88rem;font-weight:700;padding:6px 12px;border-radius:99px;cursor:pointer}
+.chip[aria-pressed="true"]{background:var(--sea);border-color:var(--sea);color:var(--bg)}
+.ideas{display:grid;gap:14px}
+.idea{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:18px;display:grid;gap:12px;min-width:0}
+.idea.done{border-color:var(--good)}
+.idea-top{display:grid;grid-template-columns:auto 1fr;gap:14px;align-items:start}
+.num{font-family:var(--display);font-weight:800;font-size:1.5rem;color:var(--sea);min-width:2ch;font-variant-numeric:tabular-nums;line-height:1.1}
+.idea.done .num{color:var(--good)}
+.idea-title{display:grid;gap:6px;min-width:0}
+.why{color:var(--muted)}
+.meta{display:flex;flex-wrap:wrap;gap:6px}
+.pill{font-size:.78rem;font-weight:700;padding:3px 9px;border-radius:99px;background:var(--sea-soft);color:var(--sea)}
+.pill.cost{background:var(--ochre-soft);color:var(--ochre)}
+.pill.ok{background:var(--good-soft);color:var(--good)}
+.who{font-size:.92rem;border-top:1px dashed var(--line);padding-top:10px;color:var(--muted)}
+.who b{color:var(--ink)}
+.timeline{display:grid;gap:12px}
+.phase{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:16px 18px;display:grid;gap:10px}
+.phase-head{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;align-items:baseline}
+.phase ol{margin:0;padding-left:1.4em;display:grid;gap:4px}
+.phase ol a{text-decoration:none;color:var(--ink)}
+.phase ol a:hover{color:var(--sea);text-decoration:underline}
+.phase li.fin a{color:var(--muted);text-decoration:line-through}
+.table-wrap{overflow-x:auto;border:1px solid var(--line);border-radius:12px;background:var(--surface)}
+table{border-collapse:collapse;width:100%;font-size:.92rem}
+th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-family:var(--display);font-size:.85rem;background:var(--sea-soft)}
+tr:last-child td{border-bottom:0}
+td input{width:5.5em;font:inherit;padding:4px 6px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink);font-variant-numeric:tabular-nums}
+.contacts{display:grid;gap:22px}
+.cgroup{display:grid;gap:10px}
+.cgroup h3{color:var(--sea)}
+.ccard{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:14px 16px;display:grid;gap:6px;min-width:0}
+.ccard .ask{color:var(--muted);font-size:.95rem}
+.cline{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:.93rem;align-items:center}
+.cline span{overflow-wrap:anywhere}
+.copy{border:1px solid var(--line);background:var(--bg);color:var(--ink);font:inherit;font-size:.78rem;font-weight:700;padding:2px 8px;border-radius:6px;cursor:pointer}
+.tpls{display:grid;gap:14px}
+.tpl{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:16px 18px;display:grid;gap:10px;min-width:0}
+.tpl-head{display:flex;justify-content:space-between;gap:10px;align-items:center;flex-wrap:wrap}
+.tpl pre{white-space:pre-wrap;font-family:var(--body);font-size:.95rem;margin:0;background:var(--bg);border-radius:8px;padding:12px 14px;overflow-wrap:anywhere}
+.btn{border:0;background:var(--sea);color:var(--bg);font:inherit;font-weight:700;font-size:.88rem;padding:7px 14px;border-radius:8px;cursor:pointer}
+.note{font-size:.9rem;color:var(--muted)}
+footer{padding-block:40px 0;color:var(--muted);font-size:.88rem}
+@media (prefers-reduced-motion: reduce){.bar>i{transition:none}}
+</style>
+
+<div class="wrap">
+<header class="hero">
+  <span class="eyebrow">La Tua Villas · La Tua Pardie Kope, Prampram</span>
+  <h1>The 90-day comeback plan</h1>
+  <p class="lede">60 ideas to fill the rooms again, each one broken into small steps anyone can follow. Ideas 51–60 are La Tua originals that no other hotel is doing. Tick each step as you finish it. Your ticks are saved in this browser, so open the page on the same phone or laptop each time.</p>
+  <div class="progress" aria-live="polite">
+    <div class="bar"><i id="barFill"></i></div>
+    <small id="barText">0 of 0 steps done</small>
+  </div>
+</header>
+
+<nav class="tabs" aria-label="Sections">
+  <a href="#start">Start here</a>
+  <a href="#research">Week 1 research</a>
+  <a href="#timeline">90-day timeline</a>
+  <a href="#ideas">60 ideas</a>
+  <a href="#contacts">Who to contact</a>
+  <a href="#templates">Message templates</a>
+  <a href="#scorecard">Weekly scorecard</a>
+</nav>
+
+<section id="start">
+  <div class="sec-head">
+    <span class="eyebrow">Start here</span>
+    <h2>How to use this plan</h2>
+    <p>You don't need to do all 60 at once. Follow the timeline: it tells you which ideas to do each week. Every idea has steps, a rough cost, how long it takes, and who to contact.</p>
+  </div>
+  <div class="rules">
+    <div class="rule"><b>1. Do the foundations first</b><span>Ideas 1–11 fix the website, WhatsApp and Google. Ads and influencers are wasted money if people can't book easily.</span></div>
+    <div class="rule"><b>2. One owner per idea</b><span>Write a staff name next to every idea you start. If everyone owns it, nobody does it.</span></div>
+    <div class="rule"><b>3. 1 hour a day, every day</b><span>Small daily work beats a big push once a month. Use the daily routine below.</span></div>
+    <div class="rule"><b>4. Measure every Monday</b><span>Fill in the weekly scorecard. If a number isn't moving after 3 weeks, change the idea.</span></div>
+  </div>
+  <div class="callout">
+    <b>Urgent: December is 4–6 weeks away</b>
+    <p>The government's “December in GH” season runs 1 December 2026 to 3 January 2027, and diaspora visitors book in November. Ideas 1, 2, 3, 11, 25, 27 and 57 need to happen in the next 14 days. This week, call the GTA International Affairs Secretariat (number on file) and ask how La Tua can be listed as accommodation for December in GH.</p>
+  </div>
+  <div class="rule">
+    <b>Daily routine (about 1 hour)</b>
+    <span>Morning, 15 min: reply to every WhatsApp, Instagram and Booking.com message, and answer new reviews. Midday, 20 min: post one photo or video. Afternoon, 20 min: send 5 outreach messages using the templates. Evening, 5 min: write today's enquiries and bookings in a notebook.</span>
+  </div>
+</section>
+
+<section id="research">
+  <div class="sec-head">
+    <span class="eyebrow">Week 1</span>
+    <h2>Research: know where you stand</h2>
+    <p>Do this before spending any money. It takes about 5 hours across the week and tells you which ideas matter most for La Tua.</p>
+  </div>
+  <ul class="check" id="researchList"></ul>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Competitor (search “hotels in Prampram” on Booking.com and Google Maps)</th><th>Price / night</th><th>Rating</th><th># reviews</th><th>What they have that we don't</th></tr></thead>
+      <tbody>
+        <tr><td>1.</td><td></td><td></td><td></td><td></td></tr>
+        <tr><td>2.</td><td></td><td></td><td></td><td></td></tr>
+        <tr><td>3.</td><td></td><td></td><td></td><td></td></tr>
+        <tr><td>4.</td><td></td><td></td><td></td><td></td></tr>
+        <tr><td>5.</td><td></td><td></td><td></td><td></td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p class="note">Copy this table into a notebook or a Google Sheet and fill it in.</p>
+</section>
+
+<section id="timeline">
+  <div class="sec-head">
+    <span class="eyebrow">The schedule</span>
+    <h2>90-day timeline</h2>
+    <p>Each phase lists the ideas to start. Tap an idea to jump to its steps. Finished ideas get crossed out.</p>
+  </div>
+  <div class="timeline" id="timelineBox"></div>
+</section>
+
+<section id="ideas">
+  <div class="sec-head">
+    <span class="eyebrow">The 60 ideas</span>
+    <h2>Ideas, step by step</h2>
+    <p>Costs are rough guides. “Free” means only your time. Low means under about GH₵1,000. Medium is about GH₵1,000–5,000. Higher is more than that.</p>
+  </div>
+  <div class="filters" id="filters" role="group" aria-label="Filter ideas"></div>
+  <div class="ideas" id="ideaList"></div>
+</section>
+
+<section id="contacts">
+  <div class="sec-head">
+    <span class="eyebrow">Who to contact</span>
+    <h2>Contacts directory</h2>
+    <p id="contactsIntro">Phone numbers, emails and websites for the people and groups mentioned in the ideas, checked against official websites in October 2026 where possible. Cards with a grey note come from older or third-party sources, so confirm those by phone first. Tap Copy to grab a number or address.</p>
+  </div>
+  <div class="contacts" id="contactList"></div>
+</section>
+
+<section id="templates">
+  <div class="sec-head">
+    <span class="eyebrow">Copy and paste</span>
+    <h2>Message templates</h2>
+    <p>Replace the parts in [square brackets] and send. Always add one personal sentence so it doesn't feel like a copy-paste.</p>
+  </div>
+  <div class="tpls" id="tplList"></div>
+</section>
+
+<section id="scorecard">
+  <div class="sec-head">
+    <span class="eyebrow">Every Monday</span>
+    <h2>Weekly scorecard</h2>
+    <p>Fill in last week's numbers. Occupancy is worked out for you. The numbers are saved in this browser.</p>
+  </div>
+  <label class="note" for="roomCount">Number of rooms you sell: <input id="roomCount" type="number" min="1" value="12" style="width:4.5em;font:inherit;padding:3px 6px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink)"></label>
+  <div class="table-wrap"><table id="scoreTable"></table></div>
+  <div class="callout">
+    <b>90-day targets (change them to fit you)</b>
+    <p>Reply to every enquiry within 10 minutes · 50+ Google reviews · Occupancy up by 20 percentage points · 1,000 new Instagram/TikTok followers · 2 events a month · 3 corporate or wedding bookings.</p>
+  </div>
+</section>
+
+<footer>Plan prepared October 2026 from a review of latuavillas.com. Check contact details before big decisions, as numbers and emails change.</footer>
+</div>
+
+<script>
+const RESEARCH = [
+  "Count your last 6 months from the guest register: bookings per month, nights sold, money earned, and where each guest heard about you.",
+  "Check 5 competitors (table below): price, rating, number of reviews, and what they offer that you don't.",
+  "WhatsApp 10 past guests 3 questions: How did you find us? What did you love? What would make you come back or tell a friend?",
+  "Mystery-shop yourself: ask a friend to try to book through the website, the phone line and Instagram. Time how long each reply takes.",
+  "Google yourself on a phone: search “hotel Prampram”, “La Tua Villas” and “beach hotel near Accra”. Write down whether you show up and what people see.",
+  "Pick your 3 main guest types. Suggested: Accra and Tema couples and families, diaspora visitors, and Tema/Accra companies.",
+  "Write your 90-day targets on paper and stick them on the office wall (see the scorecard for suggestions)."
+];
+
+const CATS = {
+  fix:"Fix the website", found:"Get found online", social:"Social media", pack:"Packages & offers",
+  events:"Events", partner:"Partners & outreach", guest:"Guest experience", orig:"La Tua originals"
+};
+
+const IDEAS = [
+ {cat:"fix",wk:1,cost:"Free",time:"15 min",title:"Test the booking form today",
+  why:"If the form on latuavillas.com/booking.html doesn't deliver, every request is lost. This could be the main reason bookings are slow.",
+  steps:["On your phone, open latuavillas.com/booking.html.","Fill it in as “TEST BOOKING” with your own number and press Request This Room.","Check info@latuavillas.com, including the spam folder, for the next 10 minutes.","If nothing arrives, call your web developer today and say: “The booking form doesn't send.”","Repeat this test every Monday."],
+  who:"Your web developer"},
+ {cat:"fix",wk:1,cost:"Low",time:"1 hour",title:"Get a WhatsApp Business number",
+  why:"Ghanaians and diaspora guests book on WhatsApp. The site only shows a landline, which most people won't call.",
+  steps:["Buy a new MTN or Telecel SIM for the hotel (not anyone's personal number).","Download the free “WhatsApp Business” app from the Play Store or App Store.","Set the profile: name “La Tua Villas”, logo, address, hours, website and email.","Add a Catalog with every room: photo, name and price.","Set the Greeting and Away messages using the templates on this page.","Put the number on the website, Google, Instagram, Booking.com and every flyer.","Rule: reply to every message within 10 minutes between 8am and 9pm."],
+  who:"WhatsApp Business (see Contacts → Tools)"},
+ {cat:"fix",wk:1,cost:"Free",time:"2 hours",title:"Put prices on the website",
+  why:"When people can't see a price, they assume it's too expensive and leave.",
+  steps:["List all 12 rooms (Maame, Lieber, Otobia, Tekyiwaa, Obiokor, Obieley, Bolgatanga, Gambaga, Walewale, Navrongo, Sakasaka, Damango).","Use your competitor table to choose a weekday price and a weekend price for each.","Write each as “From GH₵___ per night, breakfast included”.","Send the list to your web developer to add to each room and the homepage.","Look at prices again every month."],
+  who:"Your web developer"},
+ {cat:"fix",wk:2,cost:"Free",time:"1 day",title:"Give every room its own page",
+  why:"The booking form lists 12 room names but only 2 rooms are described. Guests don't know what “Gambaga” or “Otobia” is.",
+  steps:["Take 5 good photos of each room in daylight (bed, bathroom, view, a detail, the whole room).","For each room, write 50–70 words: bed size, AC, bathroom, view, best for (couples, families, business).","Add the price and a “Book this room” button.","Send it all to your web developer as one document."],
+  who:"Your web developer"},
+ {cat:"fix",wk:2,cost:"Low",time:"2 days",title:"Tell the story behind the room names",
+  why:"Rooms named after Bolgatanga, Navrongo, Walewale, Damango and other names are something no other Prampram hotel has. Turn it into your brand.",
+  steps:["Write one short paragraph per room: why it has that name and what the place or person means.","For the northern-town rooms, add one real craft from that town (for example a Bolgatanga basket or a northern smock fabric on the wall).","Frame a small card in each room telling its story.","Put the story on each room's web page.","Post one “Room Story” a week on Instagram and TikTok.","Use the line: “Every room is a journey through Ghana.”"],
+  who:"Bolgatanga craft sellers (see Contacts → Crafts)"},
+ {cat:"fix",wk:2,cost:"Medium",time:"1 week",title:"Add a real booking engine with online payment",
+  why:"Right now guests send a request and wait for a phone call. A booking engine lets people book and pay at 2am from London.",
+  steps:["Pick one: Beds24 (cheapest), or Little Hotelier, Cloudbeds or eZee (easier, cost more). See Contacts → Booking tools.","Start the free trial and enter your rooms, prices and photos.","Connect payments: Paystack, Hubtel or Flutterwave let guests pay by MoMo and card.","Ask your web developer to replace the request form with the engine's “Book Now” button.","Make one test booking yourself, then cancel it.","Connect Booking.com and Airbnb to the same engine so rooms never double-book."],
+  who:"Booking tools and Payments (see Contacts)"},
+ {cat:"fix",wk:2,cost:"Free",time:"1 hour",title:"Write clear booking rules",
+  why:"Missing rules create doubt, and doubt stops bookings. They also protect you from no-shows.",
+  steps:["Deposit: for example 50% to confirm a booking.","Cancellation: for example free up to 7 days before, after that the deposit is kept.","Children, extra beds, ID needed, smoking, pets and visitors.","Check-in 2pm and check-out 12pm (already on the site).","Add the rules to the website, the booking engine and Booking.com."]},
+ {cat:"fix",wk:2,cost:"Free",time:"1 hour",title:"Add a map and directions",
+  why:"Guests coming from Accra or the airport want to know exactly how far you are and how to get there.",
+  steps:["Open Google Maps, find La Tua Villas, press Share, and copy the link.","Drive or ask a driver to time the trip from Kotoka Airport, Tema Community 1 and Accra Mall.","Write simple directions with 3 landmarks along the way.","Ask the web developer to add the map link, drive times and directions to the website.","Send the same directions automatically to every guest after they book."]},
+ {cat:"fix",wk:3,cost:"Free",time:"1 hour",title:"Swap the “Top Rated” badge for real reviews",
+  why:"A badge with no source makes people trust you less. Real guest words make them trust you more.",
+  steps:["Ask your web developer to remove the “Top Rated” badge.","Pick 4–6 real guest reviews (from Google, Booking.com or WhatsApp messages).","Ask each guest by WhatsApp if you can show their first name with it.","Add them to the homepage, with the star rating and where they came from.","Update them every month."]},
+ {cat:"fix",wk:2,cost:"Medium",time:"1 day",title:"Professional photos and a drone video",
+  why:"Photos decide most bookings. The website reuses the same few pictures.",
+  steps:["Search Instagram for #accraphotographer and #ghanarealestatephotography. Pick 3 people with hotel or property work.","Ask each for a quote for: 60+ edited photos, a 60-second video, 5 vertical clips for Reels and TikTok, and drone shots.","Book the shoot for early morning (6–8am) and late afternoon (4:30–6pm) light.","Prepare: make every bed perfectly, turn on all lights, set the pool area, cook 3 signature dishes.","Get it in writing that La Tua can use the photos everywhere, forever."],
+  who:"Photographers found on Instagram"},
+ {cat:"found",wk:1,cost:"Free",time:"2 hours",title:"Set up the Google Business Profile",
+  why:"Most people looking for a hotel near Accra start on Google Maps. This is the most important free tool you have.",
+  steps:["Go to business.google.com and sign in with the hotel Gmail.","Search for La Tua Villas. Claim it if it exists, or create it.","Category: Hotel. Add address, WhatsApp number, website, hours, and amenities (pool, restaurant, parking, airport shuttle).","Verify the business the way Google asks (by phone, video or postcard).","Upload 30 photos now and 5 new ones every week.","Post one update a week, such as an offer or event."],
+  who:"Google Business Profile (see Contacts → Online listings)"},
+ {cat:"found",wk:1,cost:"Free to join, commission per booking",time:"3 hours",title:"List on Booking.com",
+  why:"Diaspora and foreign visitors search Booking.com first. You only pay when a booking comes in.",
+  steps:["Go to join.booking.com and choose “Hotel”.","Add all rooms, photos, prices and rules (use the same prices as your website).","Read the commission in your contract before you agree.","Turn on the app notifications and reply to messages within 1 hour.","Ask every Booking.com guest to leave a review before they leave."],
+  who:"Booking.com (see Contacts → Online listings)"},
+ {cat:"found",wk:2,cost:"Free to join, commission per booking",time:"2 hours",title:"List on Airbnb",
+  why:"Many younger diaspora visitors and couples only use Airbnb.",
+  steps:["Go to airbnb.com/host and create a host account.","List the Romance Suite and 2–3 of the best rooms first, as “Boutique hotel”.","Use the professional photos and the room stories.","Connect Airbnb to your booking engine so dates stay in sync."],
+  who:"Airbnb (see Contacts → Online listings)"},
+ {cat:"found",wk:3,cost:"Free",time:"2 hours",title:"Get on TripAdvisor, Expedia and the map apps",
+  why:"Every extra listing is another door for guests to walk through.",
+  steps:["Claim your TripAdvisor listing at tripadvisor.com/owners.","Sign up on Expedia Partner Central (this also covers Hotels.com).","Add the hotel to Apple Maps (businessconnect.apple.com) and Bing Places (bingplaces.com).","Use the same name, address and phone number on every one."],
+  who:"See Contacts → Online listings"},
+ {cat:"found",wk:1,cost:"Free",time:"2 hours",title:"Ask every past guest for a review",
+  why:"Reviews are the main reason people choose one hotel over another. Aim for 50 Google reviews in 60 days.",
+  steps:["In Google Business Profile, find “Ask for reviews” and copy the link.","Collect past guests' phone numbers from your register.","Send the review request template by WhatsApp, 20 guests a day.","Reply to every review within 48 hours, good or bad. Thank them by name.","For a bad review, apologise, say what you fixed, and invite them back."]},
+ {cat:"found",wk:3,cost:"Low",time:"1 hour",title:"Put review QR codes around the hotel",
+  why:"Guests are happiest during their stay. That's the best time to ask.",
+  steps:["Make a QR code of your Google review link (free on Canva or any QR website).","Print it on small table cards: “Enjoying La Tua? Tell others on Google.”","Place them at reception, in every room, and in the restaurant bill folder.","Staff should say it out loud at checkout: “Please leave us a review, it really helps.”"]},
+ {cat:"found",wk:4,cost:"Free",time:"2 hours a week",title:"Write 5 helpful blog pages",
+  why:"People search Google for things to do near Accra. Helpful pages bring them to your website.",
+  steps:["Write one page a week, about 500 words each, with 3 of your own photos.","Page ideas: “Best weekend escapes from Accra”, “Things to do in Prampram”, “A day trip to Shai Hills from Prampram”, “Ada Foah from Prampram”, “Where to stay for Detty December outside the city”.","End every page with: “Stay at La Tua Villas” and the WhatsApp number.","Share each page on Facebook and WhatsApp Status."]},
+ {cat:"found",wk:3,cost:"Free",time:"1 hour",title:"Get listed by the Ghana Tourism Authority",
+  why:"The GTA licenses hotels and promotes them. Being listed makes you look official and trusted.",
+  steps:["Confirm your GTA licence is current. If not, renew it.","Ask the Greater Accra GTA office how to be listed on their website and Visit Ghana platforms.","Ask about upcoming tourism events and fam trips you can join.","Put “Licensed by the Ghana Tourism Authority” on your website."],
+  who:"Ghana Tourism Authority (see Contacts → Tourism bodies)"},
+ {cat:"social",wk:1,cost:"Free",time:"1 hour",title:"Set up Instagram, TikTok and Facebook properly",
+  why:"The website has no social links. People check Instagram to see if a place is real and lively.",
+  steps:["Use the same name on all three, such as @latuavillas.","Bio: “Boutique hotel in Prampram, 1 hour from Accra · Pool · Restaurant · Book on WhatsApp ↓”, plus a link.","Make Instagram Highlights: Rooms, Food, Pool, Events, Reviews, Directions.","Add the social links to the website footer."]},
+ {cat:"social",wk:2,cost:"Free",time:"20 min a day",title:"Post 5 times a week on a simple calendar",
+  why:"Posting regularly keeps La Tua in people's minds and feeds Google and Instagram.",
+  steps:["Monday: one Room Story.","Tuesday: food from the kitchen (breakfast, grilled fish, jollof).","Wednesday: a guest review or guest photo (with permission).","Thursday: a staff member at work.","Friday: the weekend offer.","Edit videos for free with CapCut. Keep them 7–20 seconds long."]},
+ {cat:"social",wk:2,cost:"Free",time:"1 hour a week",title:"Make an “Escape Accra” video series",
+  why:"Accra traffic and stress are things everyone in Accra knows. Show the feeling of escaping it.",
+  steps:["Film short clips: arriving at the gate, jumping in the pool, breakfast by the water, sunset drinks.","Put trending audio over them, with on-screen text like “POV: you left Accra traffic for the weekend”.","Post on TikTok and Instagram Reels.","Repeat what works: if one video does well, make 3 more like it."]},
+ {cat:"social",wk:3,cost:"Free",time:"30 min a week",title:"Make your staff the stars",
+  why:"Real faces build trust and make the hotel feel warm.",
+  steps:["Ask staff who are comfortable on camera to take part.","Film the chef cooking a signature dish, housekeeping making the Romance Suite, the driver on the airport run.","Introduce one staff member each week: name, job, favourite thing about Prampram."]},
+ {cat:"social",wk:3,cost:"Low",time:"2 hours a week",title:"Host micro-influencers",
+  why:"Ghanaian creators with 5,000–80,000 followers often bring more bookings than celebrities, and they cost much less.",
+  steps:["On TikTok and Instagram, search “Accra staycation”, “Ghana travel” and “things to do in Accra”.","List 15 creators with 5k–80k followers who get lots of comments.","Send the influencer DM template to 10 of them.","Offer 1 free weekday night plus dinner. In return: 1 Reel or TikTok plus 3 Stories tagging @latuavillas.","Agree it in writing (a WhatsApp message is fine) before they come.","Repost their content and use it in ads."],
+  who:"Creators you find on TikTok and Instagram"},
+ {cat:"social",wk:5,cost:"Low",time:"1 hour",title:"Run a monthly giveaway",
+  why:"It's a cheap way to grow followers fast.",
+  steps:["Prize: one free night for two with breakfast.","Rules: follow @latuavillas, like the post, tag 2 friends.","Run it for 7 days, then pick a winner live on Instagram.","Contact everyone who entered with a small “runner-up” discount code."]},
+ {cat:"social",wk:2,cost:"Medium",time:"2 hours a week",title:"Run small paid ads on Facebook and Instagram",
+  why:"Ads put La Tua in front of exactly the people most likely to book.",
+  steps:["Open Meta Ads Manager (see Contacts → Tools) and connect your Facebook page and Instagram.","Ad 1 (Ghana): people aged 25–50 in Accra and Tema interested in travel, hotels and weekends away. Link to WhatsApp.","Ad 2 (Diaspora): people in London, New York, Houston, Toronto and Amsterdam interested in Ghana. Promote the December package.","Use your best Reel as the ad. Start with a small daily budget.","After 7 days, keep the ad with the lowest cost per WhatsApp message and stop the others."],
+  who:"Meta Ads Manager (see Contacts → Tools)"},
+ {cat:"social",wk:4,cost:"Free",time:"Ongoing",title:"Collect guest photos with a hashtag",
+  why:"Guest photos are free advertising and feel more real than your own.",
+  steps:["Choose a hashtag such as #LaTuaMoments.","Put it on room cards, the menu and the pool area.","Build one pretty photo spot (a swing, a painted wall or a wooden “La Tua” sign).","Repost the best guest photos every week and thank the guest."]},
+ {cat:"pack",wk:1,cost:"Free",time:"3 hours",title:"Launch a Detty December diaspora package now",
+  why:"Thousands of diaspora visitors come to Accra in December and many want to escape the city crowds. They book in November.",
+  steps:["Package idea: 5+ nights, airport pickup and drop-off, daily breakfast, a welcome SIM card, help setting up MoMo, one beach dinner, one day trip.","Set one clear price per person or per room.","Make a flyer and a 30-second video in Canva.","Post it everywhere and run Ad 2 from idea 25.","Send it to diaspora groups (idea 43) and travel agents (idea 42).","Deadline: publish by 10 November."],
+  who:"Diaspora groups and travel agents (see Contacts)"},
+ {cat:"pack",wk:3,cost:"Free",time:"1 hour",title:"“Escape Accra” weekend package",
+  why:"Packages are easier to sell than plain rooms because they are a ready-made plan.",
+  steps:["Friday to Sunday: 2 nights, breakfast, Saturday dinner, late checkout on Sunday at 3pm.","Optional extras: massage, boat trip, cocktail.","Show one price for two people.","Post it every Wednesday and Thursday when people are planning their weekend."]},
+ {cat:"pack",wk:3,cost:"Low",time:"1 hour",title:"Romance Suite package",
+  why:"The Romance Suite is already built for couples. Sell it for birthdays, anniversaries and proposals.",
+  steps:["Include rose petals, a decorated bed, a drink on arrival and a private dinner.","Add extras: cake, photographer, proposal setup.","Start selling Valentine's Day 2027 from 2 January."]},
+ {cat:"pack",wk:2,cost:"Free",time:"1 hour",title:"Day passes for the pool and restaurant",
+  why:"Day visitors bring money and people through the door now, and many come back later to stay the night.",
+  steps:["Price: pool access plus lunch, for example on weekends from 10am to 6pm.","Set a daily limit so hotel guests still have space.","Write simple pool rules.","Promote it to Tema and Accra families on Facebook and WhatsApp Status."]},
+ {cat:"pack",wk:2,cost:"Free",time:"30 min",title:"Midweek deal: Sunday to Thursday",
+  why:"Weekday rooms are usually empty. A discounted room still earns more than an empty one.",
+  steps:["Offer 25–30% off for stays from Sunday to Thursday.","Name it “Midweek Escape”.","Target remote workers, couples and retired people.","Post it on Sunday and Monday."]},
+ {cat:"pack",wk:5,cost:"Low",time:"2 hours",title:"Work-from-Prampram long stays",
+  why:"Remote workers, NGO staff and diaspora visitors stay for weeks. One long stay fills a room for a month.",
+  steps:["Run a Wi-Fi speed test (fast.com) and show the result in your posts.","Make sure power stays on with backup (generator or solar).","Put a proper desk and chair in 2–3 rooms.","Offer weekly and monthly prices (for example 20% off weekly, 35% off monthly).","Post it in expat and remote-work groups."]},
+ {cat:"pack",wk:4,cost:"Low",time:"2 hours",title:"Sell gift vouchers",
+  why:"Gift vouchers bring in money today for stays later. They suit Christmas, Valentine's Day and Mother's Day.",
+  steps:["Design a voucher in Canva with a unique code on each one.","Sell for a fixed amount (for example GH₵500 or GH₵1,000) or as “1 night for two”.","Take payment by MoMo, then send the voucher by WhatsApp as a PDF.","Valid for 12 months. Write each code in a notebook so it can't be used twice.","Push it hard from 1 December for Christmas."]},
+ {cat:"pack",wk:5,cost:"Free",time:"1 hour",title:"Referral and loyalty rewards",
+  why:"Happy guests are your cheapest marketing.",
+  steps:["Referral: “Refer a friend and you both get GH₵___ off.”","Loyalty: “Your 5th night is free”, tracked in a notebook or spreadsheet by phone number.","Tell every guest at checkout and in the thank-you WhatsApp."]},
+ {cat:"events",wk:4,cost:"Medium",time:"1 day a month",title:"Monthly Sunday “Chill & Grill” by the pool",
+  why:"Events give people a reason to visit, and visitors become guests.",
+  steps:["Pick the last Sunday of each month, from 2pm to 8pm.","Book a DJ and plan a grill menu (tilapia, chicken, kelewele, drinks).","Sell entry tickets with 1 drink included, paid by MoMo in advance.","Promote it 2 weeks before on social media and WhatsApp.","Offer an overnight room deal for people who don't want to drive home."]},
+ {cat:"events",wk:5,cost:"Low",time:"Weekly",title:"Friday sunset live music",
+  why:"It builds a crowd of regulars who come back and bring friends.",
+  steps:["Find a local acoustic or highlife musician (ask around Prampram and Tema, or search Instagram).","Pay a small fee plus a meal.","Fridays from 5:30pm to 8:30pm by the pool or terrace.","Film 2 short clips each week for TikTok."]},
+ {cat:"events",wk:6,cost:"Low",time:"1 week",title:"Weddings and traditional ceremonies",
+  why:"One wedding can fill every room for a weekend.",
+  steps:["Make a 1-page wedding brochure: spaces, how many guests fit, menus, prices for small, medium and large weddings, room block deal.","Add an Events page to the website.","Meet 5 wedding planners and offer them 10% of the booking value.","Post past events and the pool area set up for a wedding."],
+  who:"Wedding planners and directories (see Contacts)"},
+ {cat:"events",wk:4,cost:"Low",time:"3 hours a week",title:"Corporate retreats and team-building",
+  why:"Companies in Tema and Accra pay for team days, retreats and end-of-year parties, often on weekdays.",
+  steps:["Make a 1-page corporate brochure: day package (meeting space, lunch, pool, team games) and overnight retreat price.","List 30 companies: banks, telcos, port and shipping companies in Tema, free-zone factories, NGOs.","Find their HR or admin manager on LinkedIn or call reception and ask for the name.","Send the corporate email template, then call 3 days later.","Offer the first company a 15% “first retreat” discount."],
+  who:"Chambers of commerce and companies (see Contacts → Business groups)"},
+ {cat:"events",wk:7,cost:"Low",time:"Weekly",title:"Saturday wellness and yoga mornings",
+  why:"Wellness brings in Accra professionals and expats who spend well on brunch and rooms.",
+  steps:["Find a yoga teacher in Accra on Instagram (#accrayoga).","Saturday 7–8am yoga, then brunch, sold as one ticket.","Split the money with the teacher, or pay them a fee.","Later, offer a full wellness weekend package."]},
+ {cat:"events",wk:6,cost:"Medium",time:"1 day",title:"Hold an open-house day for partners",
+  why:"One day shows La Tua to travel agents, planners, HR managers, creators and journalists all at once.",
+  steps:["Choose a weekday about 4 weeks ahead.","Invite 20–40 people: travel agents, wedding planners, HR managers, creators, a journalist, GTA staff.","Offer a tour of every room, lunch, a pool session and a gift bag.","Give each guest your rate sheet and brochure.","Follow up with each person by WhatsApp within 2 days."]},
+ {cat:"partner",wk:4,cost:"Low",time:"2 hours",title:"Join the hotel association and go to tourism fairs",
+  why:"Hotel associations and travel fairs are where agents, planners and tour companies meet hotels and decide who to work with.",
+  steps:["Call the Ghana Hotels Association and ask about membership and benefits.","Ask them and the GTA for the dates of the next tourism fairs and diaspora expos.","Print 200 brochures and rate sheets and attend at least one fair this quarter.","Collect every business card and send a WhatsApp follow-up within 48 hours."],
+  who:"Ghana Hotels Association and fairs (see Contacts)"},
+ {cat:"partner",wk:3,cost:"Free",time:"2 hours a week",title:"Sign up tour operators and travel agents",
+  why:"Agents send guests all year in exchange for a commission. You only pay when they deliver.",
+  steps:["Make a rate sheet: room prices with 10–15% commission for agents.","Get member lists from TOUGHA and GATTA (see Contacts).","Send the travel agent email template to 20 agents.","Call them 3 days later and invite them to the open house (idea 40).","Thank every agent who sends a guest with a small gift."],
+  who:"TOUGHA, GATTA and tour operators (see Contacts)"},
+ {cat:"partner",wk:2,cost:"Free",time:"2 hours a week",title:"Reach diaspora groups abroad",
+  why:"Ghanaian associations in the UK, US, Canada and Europe have thousands of members planning trips home.",
+  steps:["Find Ghana unions, alumni groups (old school associations) and Ghanaian churches abroad on Facebook.","Join the groups and read the rules before posting.","Offer members an exclusive code, such as DIASPORA10 for 10% off.","Send the diaspora template to group admins and ask them to share it.","Ask friends and family abroad to share it too."],
+  who:"Diaspora organisations (see Contacts)"},
+ {cat:"partner",wk:5,cost:"Low",time:"1 week",title:"Package trips to nearby attractions",
+  why:"Guests stay longer when there are things to do. Prampram is close to Shai Hills, Ada Foah and the coast.",
+  steps:["Call Shai Hills Resource Reserve and a boat operator at Ada Foah to agree group prices.","Find a trusted local guide for a Prampram fishing village and coast walk.","Make a “Things to do” menu with prices, where La Tua arranges transport.","Add 10–20% on top to cover your driver and organising time."],
+  who:"Shai Hills Reserve and local guides (see Contacts)"},
+ {cat:"partner",wk:6,cost:"Free",time:"2 hours",title:"Reach embassies, international schools and NGOs",
+  why:"Foreign staff in Accra look for weekend escapes and places to host visitors.",
+  steps:["List 10 embassies, 5 international schools and 10 NGOs in Accra.","Email their admin or community office with a special “expat weekend” rate.","Join InterNations Accra and other expat groups and share your events there."],
+  who:"Expat groups (see Contacts)"},
+ {cat:"partner",wk:6,cost:"Free",time:"2 hours",title:"Pitch your story to the media",
+  why:"One radio mention or online article can bring hundreds of website visits.",
+  steps:["Your story: “The Prampram hotel where every room is a journey through Ghana.”","Send the media pitch template to newsrooms and lifestyle shows.","Attach 5 great photos and offer a free stay to review.","Follow up once by phone after 5 days."],
+  who:"Media (see Contacts)"},
+ {cat:"partner",wk:8,cost:"Low",time:"Ongoing",title:"Be part of Prampram's community",
+  why:"Local goodwill brings word of mouth, events and local bookings.",
+  steps:["Visit the Ningo-Prampram District Assembly and introduce La Tua.","Ask how to host or support local festivals and community events.","Run a beach clean-up with staff and guests every quarter, and film it.","Hire and buy locally, and say so on your website."],
+  who:"Ningo-Prampram District Assembly (see Contacts)"},
+ {cat:"guest",wk:3,cost:"Low",time:"1 hour",title:"Create a warm welcome moment",
+  why:"The first 5 minutes decide what guests write in their review.",
+  steps:["Welcome drink at check-in (sobolo, fresh juice or coconut).","Handwritten welcome card in each room with the guest's name.","Small local treat, such as Ghanaian chocolate.","Before the stay, send a WhatsApp: directions, welcome, “anything special we can prepare?”"]},
+ {cat:"guest",wk:7,cost:"Low",time:"1 week",title:"Offer local experiences",
+  why:"Experiences make stays memorable and give guests something to post about.",
+  steps:["Cooking class: jollof, light soup or kelewele with your chef.","Drumming and dance lesson with a local group.","Morning fishing village walk to watch the canoes come in.","Basket-weaving demonstration, linked to the Bolgatanga room story.","List them with prices on the website and in each room."]},
+ {cat:"guest",wk:1,cost:"Low",time:"Daily",title:"Fix the basics guests complain about",
+  why:"No marketing can fix a bad stay. Strong basics get you 5-star reviews.",
+  steps:["Read every review you have ever had and list each complaint.","Make a daily room checklist: AC, hot water, Wi-Fi, power backup, clean towels, mosquito nets, TV, lights.","A supervisor checks each room before a guest arrives.","Reply to every guest message within 10 minutes.","After checkout, send a thank-you WhatsApp with the review link and a return-guest code."]},
+ {cat:"orig",wk:5,cost:"Low",time:"1 week",title:"The La Tua Passport",
+  why:"12 rooms with Ghanaian names become a collection. Guests come back to “collect” Bolgatanga or Navrongo.",
+  steps:["Design a small passport booklet in Canva: one page per room with its name and story.","Print 200 and order one stamp or sticker for each room.","Give every guest a passport at check-in and stamp the room they stayed in.","Rewards: 4 stamps = free dinner, 8 stamps = free night, all 12 = name on a “Wall of Travellers” plaque at reception.","Announce it on Instagram and in the thank-you WhatsApp after every stay."]},
+ {cat:"orig",wk:2,cost:"Low",time:"1 hour",title:"The Traffic Refund",
+  why:"Everyone in Accra hates the traffic. Turning it into a discount is funny and gets shared.",
+  steps:["Rule: show your Google Maps traffic delay on the way from Accra. Each minute stuck = GH₵1 off drinks, up to GH₵100.","Put a sign at reception: “Accra traffic owes you. We'll pay.”","Staff check the screenshot's time matches the arrival day, then note it in a book.","One refund per booking, paid as a bar credit (never cash).","Ask guests if you can post their worst traffic screenshot, and make a weekly “Worst Traffic” post."]},
+ {cat:"orig",wk:4,cost:"Low",time:"Every Saturday",title:"Canoe Catch Breakfast",
+  why:"A weekly sunrise event, open to the public, that only Prampram can offer.",
+  steps:["Through local contacts, meet the chief fisherman and 2–3 canoe owners. Agree a fair price to buy fresh catch on Saturdays.","At 6:30am, walk guests and ticket holders to the beach to watch the canoes land.","Each person picks a fish, and the chef grills it for breakfast by the pool.","Sell tickets with breakfast included. Hotel guests get a discount.","Film it every week: it is some of your best content."]},
+ {cat:"orig",wk:6,cost:"Medium",time:"2 weeks",title:"Painted canoes as moving billboards",
+  why:"Ghanaian canoes are famous for their painted slogans. Yours would be seen along the whole coast and photographed by every visitor.",
+  steps:["Ask the chief fisherman for permission and advice first.","Agree with 2–3 canoe owners on a monthly fee, in writing.","Hire a local canoe painter to add “La Tua Villas · Every room a journey through Ghana”.","Hold a small launch on the beach and invite local media.","Offer guests a paid option to have their name painted on a canoe, with part of the fee going to the fishermen."]},
+ {cat:"orig",wk:7,cost:"Medium",time:"1 evening a month",title:"Northern Nights",
+  why:"Each month, one northern-town room hosts a cultural night. Nobody else near Accra runs anything like it.",
+  steps:["Choose the month's room, for example Bolgatanga in the first month.","Find a cook for dishes from that region, such as tuo zaafi and guinea fowl.","Book musicians from the region, such as Frafra or Dagbani players.","Invite craft sellers (baskets, smocks) to sell at no fee. They keep their own sales and bring their own customers.","Sell tickets and make that month's room the “featured room” at a higher price.","Invite media and creators. See Contacts → Crafts for artisans."]},
+ {cat:"orig",wk:3,cost:"Low",time:"2 hours",title:"“Our Lights Are On” office pass",
+  why:"Fills empty weekday seats with Accra and Tema workers. When power cuts hit the city, it becomes your best ad.",
+  steps:["First test that your backup power runs for 8 hours without a break. Don't launch until it does.","Set up 6–10 desk spots by the pool and terrace, with sockets and fast Wi-Fi.","Day pass includes desk, Wi-Fi, lunch, water and pool use after 4pm.","Post it on LinkedIn, WhatsApp Status and Facebook.","When power cuts are in the news, post: “Our lights are on. Come work by the sea.”"]},
+ {cat:"orig",wk:1,cost:"Free",time:"2 hours",title:"“Last Night in Ghana” package",
+  why:"Everyone sells the arrival. Nobody sells the goodbye. Diaspora guests stay with family but want one special night before flying.",
+  steps:["Package: a final night by the sea, a farewell dinner and the morning shuttle to Kotoka.","Add a “suitcase run”: a driver takes them to buy shito, gari, waakye leaves, fabric and gifts.","Add packing help with a luggage scale so bags aren't overweight.","Promote it from 15 December for flights home in late December and January.","Ask every December guest: “When do you fly back?” and offer it."]},
+ {cat:"orig",wk:2,cost:"Free",time:"30 min a week",title:"Thursday Empty-Room Auction",
+  why:"Rooms that would sit empty still earn money, and followers tune in every week.",
+  steps:["Every Thursday at 6pm, post any unsold weekend rooms on Instagram Stories and WhatsApp Status.","Set a starting price that still covers your costs. Never go below it.","People bid in the comments or by WhatsApp. Bidding closes at 9pm.","The winner pays by MoMo within 1 hour, or the next-highest bidder wins.","Announce the winner the next morning so people watch again next week."]},
+ {cat:"orig",wk:8,cost:"Low",time:"1 week to set up",title:"Get Your Ghanaian Name",
+  why:"Diaspora and foreign guests love it, remember it forever and tell everyone back home.",
+  steps:["Through the community or the Assembly, find a respected local elder or cultural guide. Pay them properly.","Plan a 30-minute ceremony: the guest learns their day name (Kwame, Akosua and so on) and its meaning, with drumming.","Give a printed certificate and a beaded bracelet.","Sell it as an add-on, especially in December.","Keep it respectful and authentic, so it never feels like a gimmick."]},
+ {cat:"orig",wk:6,cost:"Low",time:"1 evening a month",title:"Ananse Night for kids",
+  why:"Families from Tema and Accra rarely get a calm dinner out. Kids hear stories while parents eat.",
+  steps:["Find a storyteller through local schools or cultural groups.","First Friday of the month, 6:30–8pm, on mats by the pool with lanterns.","Kids' ticket includes a snack and juice. Parents get a dinner deal at the restaurant.","Promote it in Tema and Accra parents' WhatsApp and Facebook groups.","Offer a “stay the night” family room deal after the show."]}
+];
+
+const TEMPLATES = [
+ {t:"WhatsApp greeting message",b:`Akwaaba to La Tua Villas, Prampram!
+
+Thank you for your message. To check availability, please send:
+1) Check-in date
+2) Check-out date
+3) Number of guests
+
+Rooms start from GH₵[PRICE] per night with breakfast. A team member will reply within 10 minutes (8am–9pm).`},
+ {t:"WhatsApp away message",b:`Thank you for contacting La Tua Villas. We're closed for the night and will reply from 8am. You can also book anytime at latuavillas.com.`},
+ {t:"Review request (past guests)",b:`Hello [NAME], this is [YOUR NAME] from La Tua Villas in Prampram. Thank you for staying with us in [MONTH]!
+
+Could you spare 1 minute to leave us a Google review? It really helps a small Ghanaian business:
+[GOOGLE REVIEW LINK]
+
+As a thank you, here is 10% off your next stay: THANKYOU10. Medaase!`},
+ {t:"Influencer DM",b:`Hi [NAME], I really enjoyed your video about [SPECIFIC VIDEO].
+
+I'm [YOUR NAME] from La Tua Villas, a boutique hotel in Prampram, about an hour from Accra, where every room is named after a place or person from Ghana.
+
+We'd love to host you and a guest for a free night with dinner and pool access on a weekday in [MONTH]. In return we'd ask for 1 Reel or TikTok and 3 Stories tagging @latuavillas.
+
+Interested? I can send photos and available dates.`},
+ {t:"Corporate HR email",b:`Subject: Team retreat 1 hour from Accra – La Tua Villas, Prampram
+
+Dear [NAME],
+
+I'm [YOUR NAME], manager of La Tua Villas in Prampram, a boutique hotel with a pool, restaurant, meeting space and airport shuttle, about an hour from Accra and close to Tema.
+
+We host team-building days, strategy retreats and end-of-year parties:
+• Day package (meeting space, lunch, pool, team games): GH₵[PRICE] per person
+• Overnight retreat (room, all meals, meeting space): GH₵[PRICE] per person
+
+For your first retreat with us we're offering 15% off. Could I send our brochure, or invite you for a free lunch and tour?
+
+Kind regards,
+[NAME] · La Tua Villas · [WHATSAPP] · info@latuavillas.com · latuavillas.com`},
+ {t:"Travel agent / tour operator email",b:`Subject: Commission partnership – La Tua Villas, Prampram
+
+Dear [NAME],
+
+La Tua Villas is a boutique hotel in Prampram with 12 individually themed rooms, a pool, a restaurant and an airport shuttle.
+
+We'd like to work with [AGENCY]. We offer:
+• [10–15]% commission on every booking you send
+• Fast confirmation on WhatsApp: [NUMBER]
+• Packages for couples, families, diaspora visitors and groups
+
+I've attached our rate sheet. Could we arrange a short call, or would you like to visit for a free lunch and tour?
+
+Best regards,
+[NAME] · La Tua Villas`},
+ {t:"Diaspora group message",b:`Coming home this December or next year? 🇬🇭
+
+La Tua Villas in Prampram is a peaceful boutique hotel about an hour from Accra, away from the city traffic. Pool, Ghanaian and international food, and airport pickup.
+
+Members of [GROUP NAME] get 10% off with code DIASPORA10.
+Book on WhatsApp: [NUMBER] · latuavillas.com
+
+(Admins: thank you for allowing us to share this.)`},
+ {t:"Media pitch email",b:`Subject: Story idea – the Prampram hotel where every room is a journey through Ghana
+
+Dear [NAME],
+
+At La Tua Villas in Prampram, each of our 12 rooms is named after a place or person from Ghana, from Bolgatanga and Navrongo to Walewale and Damango, and decorated to tell that story.
+
+It's a local business bringing visitors and jobs to the Ningo-Prampram coast. I'd love to invite you for a stay to see it for yourself, and I'm happy to do an interview.
+
+Photos attached. My number is [NUMBER].
+
+Kind regards,
+[NAME], La Tua Villas`},
+ {t:"Wedding planner message",b:`Hello [NAME], I'm [YOUR NAME] from La Tua Villas in Prampram. We host weddings, engagements and traditional ceremonies by our pool, with on-site catering and rooms for guests.
+
+We'd like to add you to our trusted planners list and offer 10% of the venue fee for every couple you bring. Could I send our wedding brochure, or invite you for a tour and lunch?`}
+];
+
+const CONTACTS = [
+ {g:"Tourism bodies",n:"Ghana Tourism Authority (GTA), head office",ask:"Ask for: licence and star-rating status, listing in the GTA licensed-business directory, and how to be promoted during “December in GH”.",p:["Number on file"],u:"ghana.travel/contact/",note:"Licensing pages: ghana.travel/register-and-license-business/ · online portal: gta.gov.gh"},
+ {g:"Tourism bodies",n:"GTA, Visit Ghana office (South Ridge)",ask:"Ask for: a listing on visitghana.com.",p:["Number on file"],e:"Email on file",u:"visitghana.com/contact/",a:"No. 2 Haile Selassie St, South Ridge, Accra (near GIJ)"},
+ {g:"Tourism bodies",n:"GTA, Greater Accra regional office",ask:"Your local GTA office. Visit in person for licence questions and fam trips.",p:["Number on file"],a:"4th Floor, Regional Coordinating Council Building · GPS GA-076-0913 · Mon–Fri 8am–5pm"},
+ {g:"Tourism bodies",n:"GTA, Tema office",ask:"The closest GTA office to Prampram.",p:["Number on file"],a:"P.O. Box GP 3106 · GPS GA-053-3602"},
+ {g:"Tourism bodies",n:"GTA International Affairs Secretariat (December in GH)",ask:"Ask for: listing La Tua as accommodation in “December in GH” (1 Dec 2026 – 3 Jan 2027) under the Black Star Experience diaspora programme. The deadline for event proposals has passed, so ask specifically about accommodation listings.",p:["Number on file"],note:"Number from a Ghana News Agency report, Aug 2026."},
+ {g:"Tourism bodies",n:"Diaspora Affairs Office, Office of the President",ask:"Ask for: inclusion in their Black Star Experience (formerly Beyond the Return) diaspora channels and visitor guides.",p:["Number on file"],e:"Email on file",u:"diasporaaffairs.gov.gh",a:"Jubilee House, Accra",note:"Instagram @diasporaaffairsghanaofficial · TikTok @diasporaaffairsghana"},
+ {g:"Tourism bodies",n:"Ministry of Tourism, Culture and Creative Arts",ask:"Ask about support schemes for small hotels.",p:["Number on file"],u:"motcca.gov.gh",note:"No verified email found."},
+ {g:"Tourism bodies",n:"Ningo-Prampram Municipal Assembly",ask:"Ask about local events, festivals, community projects and permits.",p:["Number on file"],e:"Email on file",a:"P.O. Box 445, Prampram",note:"From a 2023 notice. Visit the Assembly in person to confirm."},
+ {g:"Hotel & travel trade",n:"Ghana Hotels Association",ask:"Ask about membership, training and the dates of trade events. President since April 2026: Victor Opoku Mintah. Greater Accra chair: Clare Banoeng-Yakubo.",p:["Number on file"],e:"Email on file",note:"Contact details are from an older (2019) listing and may have changed."},
+ {g:"Hotel & travel trade",n:"Ghana Tourism Federation (GHATOF)",ask:"The umbrella body for tourism associations. Ask them to introduce you to TOUGHA and travel agent members.",p:["Number on file"],e:"Email on file"},
+ {g:"Hotel & travel trade",n:"Tour Operators Union of Ghana (TOUGHA)",ask:"Ask for: their member list of tour operators. President: Yvonne Donkor.",note:"No public phone or email found. Ask GTA or GHATOF for an introduction."},
+ {g:"Hotel & travel trade",n:"Ghana Association of Travel and Tourist Agents (GATTA)",ask:"Ask for: their member list of travel agents.",p:["Number on file"],a:"Swamp Groove St, Asylum Down, Accra",note:"From a directory listing. Confirm by phone."},
+ {g:"Hotel & travel trade",n:"Tourism fairs to plan for",ask:"Inter-Tourism Expo (annual, the 2026 edition was in October in Cape Coast); register for 2027 at intertourismexpo.com. PANAFEST and Emancipation Day return in 2027, likely late July (ask GTA). Akwaaba African Travel Market, Lagos, each September.",p:["Number on file"],u:"akwaabatravelmarket.com"},
+ {g:"Tour operators & attractions",n:"Easy Track Ghana",ask:"Already sells Ada and Prampram beach day trips and says it is GTA-licensed. Offer them commission to add La Tua stays.",p:["Number on file"],e:"Email on file",u:"easytrackghana.com",a:"Dome-Pillar 2, Kwasi Oppong St, GE-345-7165"},
+ {g:"Tour operators & attractions",n:"Landtours Ghana",ask:"GTA Tour Operator of the Year 2018/19. Pitch La Tua for their coastal and diaspora tours.",p:["Number on file"],u:"landtours.com/contact/"},
+ {g:"Tour operators & attractions",n:"Jolinaiko Eco Tours (Dodowa, near Shai Hills)",ask:"Partner for Shai Hills and Dodowa nature trips from La Tua.",p:["Number on file"],e:"Email on file",u:"joli-ecotours.com/contact.htm"},
+ {g:"Tour operators & attractions",n:"Shai Hills Resource Reserve",ask:"Ask for group rates for La Tua guests. A third-party site lists a wildlife safari at about GHS 150 and a hike at about GHS 75.",p:["Number on file"],e:"Email on file",a:"Accra–Akosombo Road, Doryumu",note:"Booking contacts are as listed on visitghana.com. Call to confirm."},
+ {g:"Diaspora & expat groups",n:"Diaspora African Forum",ask:"Ask to share your diaspora offer with members and at their events.",p:["Number on file"],e:"Email on file",u:"diasporaafricanforum.org",a:"W.E.B. Du Bois Centre, Cantonments, Accra",note:"Instagram @diasporaafricanforumofficial"},
+ {g:"Diaspora & expat groups",n:"Ghana National Council of Metropolitan Chicago",ask:"Runs GhanaFest. Ask them to share a member discount code.",e:"Email on file",note:"This address may be used mainly for event payments."},
+ {g:"Diaspora & expat groups",n:"InterNations Accra",ask:"Expat community. Join and share events and weekend offers.",u:"internations.org/accra-expats"},
+ {g:"Diaspora & expat groups",n:"Ghana unions in the UK, US, Canada and the Netherlands",ask:"Search Facebook for “Ghana Union [city]”, old school alumni groups abroad and Ghanaian churches. Message the admins with the diaspora template."},
+ {g:"Media",n:"Multimedia Group (Joy FM, JoyNews, Adom)",ask:"Send the media pitch. Also ask about advertising and their annual Beauty & Bridal Fair, which suits wedding marketing.",p:["Number on file"],e:"Email on file",u:"myjoyonline.com/advertise",a:"No. 1 Farrar Ave, Adabraka, Accra"},
+ {g:"Media",n:"Citi FM and Citi TV",ask:"Send the media pitch and ask for the advertising rate card.",p:["Number on file"],u:"citinewsroom.com/contact/"},
+ {g:"Media",n:"YFM Accra",ask:"Youth audience. Good for event promotion and giveaways.",p:["Number on file"],u:"yfmghana.com/contact/",a:"Legon City Mall"},
+ {g:"Media",n:"Pulse Ghana",ask:"Lifestyle and travel content. Use the contact form or DM on Instagram @pulseghana.",u:"pulse.africa/contact/"},
+ {g:"Media",n:"GhanaWeb",ask:"Online advertising.",u:"ghanaweb.com/advertise/"},
+ {g:"Business groups",n:"Accra Chamber of Commerce",ask:"Ask for: their member events and newsletter, so you can offer corporate retreat rates to member companies.",p:["Number on file"],e:"Email on file",u:"accrachamber.org/contact/",a:"3rd Floor, WAEC Heights, 13 Agostinho Neto St, Airport Residential, Accra"},
+ {g:"Advertising & events",n:"Ghana Airports Company (Kotoka Airport)",ask:"Ask about advertising in the arrivals hall, where every diaspora visitor walks through.",p:["Number on file"],e:"Email on file",u:"gacl.com.gh/advertising/"},
+ {g:"Advertising & events",n:"Terminal 3 airport advertising (DDP Outdoor)",p:["Number on file"],e:"Email on file"},
+ {g:"Advertising & events",n:"Terminal 2 airport advertising (Blackwell Group)",p:["Number on file"],e:"Email on file"},
+ {g:"Advertising & events",n:"AfroFuture (formerly Afrochella)",ask:"Ask about being a partner hotel for December festival-goers. No 2026 dates were published at the time of writing.",e:"Email on file",u:"afrofuture.com/contact-us",note:"Email is from a third-party copy of their FAQ. The website form is the safer route."},
+ {g:"Online listings",n:"Google Business Profile",u:"business.google.com"},
+ {g:"Online listings",n:"Booking.com",ask:"Free to register. You see the commission during sign-up.",u:"join.booking.com"},
+ {g:"Online listings",n:"Airbnb",ask:"Host fee is typically 3%.",u:"airbnb.com/host/homes"},
+ {g:"Online listings",n:"Expedia Partner Central (also Hotels.com)",u:"apps.expediapartnercentral.com/en_US/list"},
+ {g:"Online listings",n:"TripAdvisor, Apple Maps, Bing",u:"tripadvisor.com/Owners",note:"Also businessconnect.apple.com and bingplaces.com"},
+ {g:"Booking tools",n:"Beds24 (cheapest)",ask:"From about €15.50 a month plus a small fee per room type per channel.",u:"beds24.com"},
+ {g:"Booking tools",n:"eZee Absolute",ask:"About $24–50 a month depending on rooms.",u:"ezeeabsolute.com"},
+ {g:"Booking tools",n:"Lodgify",ask:"About $26–62 a month. Cheaper plans may add a booking fee.",u:"lodgify.com"},
+ {g:"Booking tools",n:"Little Hotelier",ask:"About $39–179 a month. Easy for small hotels.",u:"littlehotelier.com"},
+ {g:"Booking tools",n:"Cloudbeds",ask:"Price on request.",u:"cloudbeds.com"},
+ {g:"Payments",n:"Paystack",ask:"Accepts MoMo, cards and bank. About 1.95% per local payment.",e:"Email on file",u:"paystack.com",a:"VIVO Place, Cantonments City, Accra"},
+ {g:"Payments",n:"Flutterwave",ask:"MoMo 2%, local card 2.6%, international card 4.8%.",p:["Number on file"],e:"Email on file",u:"flutterwave.com/gh/pricing"},
+ {g:"Payments",n:"Hubtel",ask:"Fees on request. Has a Tema office.",p:["Number on file"],u:"business.hubtel.com",a:"65 Hotel Rd, Kokomlemle · TDC Towers, Tema"},
+ {g:"Tools",n:"WhatsApp Business app",u:"whatsappbusiness.com/products/business-app/"},
+ {g:"Tools",n:"Meta Ads Manager (Facebook and Instagram ads)",ask:"Rough guide: reaching 1,000 people in the UK or US costs about $10–17. Start with $5–10 a day and keep only the ads that bring WhatsApp messages.",u:"adsmanager.facebook.com"},
+ {g:"Tools",n:"Canva and CapCut (free design and video editing)",u:"canva.com",note:"CapCut: capcut.com"},
+ {g:"Crafts",n:"Baba Tree Basket Co. (Bolgatanga baskets)",ask:"Apply for wholesale baskets to decorate the northern-town rooms and sell in a small gift corner.",u:"wholesale.babatree.com"},
+ {g:"Crafts",n:"GTA Upper East office and Upper East Regional Coordinating Council",ask:"Ask for Bolgatanga and Navrongo craft groups and artisans for Northern Nights (idea 55).",p:["Number on file"],u:"uercc.gov.gh"}
+];
+
+/* ---------- storage (per browser) ---------- */
+const KEY="latua-plan-v1";
+let state={};
+try{state=JSON.parse(localStorage.getItem(KEY)||"{}")||{}}catch(e){state={}}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(state))}catch(e){}}
+
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+
+/* ---------- research ---------- */
+document.getElementById("researchList").innerHTML=RESEARCH.map((r,i)=>
+  `<li><label><input type="checkbox" id="r-${i}" data-k="r-${i}"><span>${esc(r)}</span></label></li>`).join("");
+
+/* ---------- ideas ---------- */
+let filter="all", hideDone=false;
+function ideaDone(i){return IDEAS[i].steps.every((_,j)=>state[`s-${i}-${j}`])}
+function renderIdeas(){
+  const list=document.getElementById("ideaList");
+  list.innerHTML=IDEAS.map((d,i)=>{
+    if(filter!=="all"&&d.cat!==filter)return"";
+    const done=ideaDone(i); if(hideDone&&done)return"";
+    const n=d.steps.filter((_,j)=>state[`s-${i}-${j}`]).length;
+    return `<article class="idea${done?" done":""}" id="idea-${i+1}">
+      <div class="idea-top"><span class="num">${i+1}</span>
+        <div class="idea-title"><h3>${esc(d.title)}</h3><p class="why">${esc(d.why)}</p>
+          <div class="meta"><span class="pill">${esc(CATS[d.cat])}</span><span class="pill">Start week ${d.wk}</span><span class="pill cost">${esc(d.cost)}</span><span class="pill cost">${esc(d.time)}</span><span class="pill${done?" ok":""}">${n}/${d.steps.length} steps</span></div>
+        </div></div>
+      <ul class="check">${d.steps.map((s,j)=>`<li><label><input type="checkbox" id="s-${i}-${j}" data-k="s-${i}-${j}"${state[`s-${i}-${j}`]?" checked":""}><span>${esc(s)}</span></label></li>`).join("")}</ul>
+      ${d.who?`<p class="who"><b>Who to contact:</b> ${esc(d.who)}</p>`:""}
+    </article>`}).join("")||`<p class="note">Every idea in this group is finished. Turn off “Hide finished” to see them.</p>`;
+}
+function renderFilters(){
+  const opts=[["all",`All ${IDEAS.length}`],...Object.entries(CATS)];
+  document.getElementById("filters").innerHTML=opts.map(([k,v])=>
+    `<button class="chip" data-f="${k}" aria-pressed="${filter===k}">${esc(v)}</button>`).join("")+
+    `<button class="chip" data-hide="1" aria-pressed="${hideDone}">Hide finished</button>`;
+}
+document.getElementById("filters").addEventListener("click",e=>{
+  const b=e.target.closest("button"); if(!b)return;
+  if(b.dataset.hide){hideDone=!hideDone}else{filter=b.dataset.f}
+  renderFilters();renderIdeas();
+});
+
+/* ---------- timeline ---------- */
+const PHASES=[
+  {name:"Weeks 1–2: Fix the foundations and launch December",from:1,to:2,goal:"Goal: people can find you, see prices and book in minutes."},
+  {name:"Weeks 3–4: Get seen",from:3,to:4,goal:"Goal: reviews, listings, content and the first partners."},
+  {name:"Weeks 5–8: Fill the calendar",from:5,to:8,goal:"Goal: regular events, long stays, more partners."},
+  {name:"Weeks 9–13: Keep it going",from:9,to:13,goal:"Goal: repeat what worked, drop what didn't, plan 2027."}
+];
+function renderTimeline(){
+  document.getElementById("timelineBox").innerHTML=PHASES.map(p=>{
+    const items=IDEAS.map((d,i)=>({d,i})).filter(x=>x.d.wk>=p.from&&x.d.wk<=p.to);
+    const body=items.length?`<ol>${items.map(({d,i})=>`<li class="${ideaDone(i)?"fin":""}" value="${i+1}"><a href="#idea-${i+1}">${esc(d.title)}</a></li>`).join("")}</ol>`
+      :`<p class="note">No new ideas start here. Keep going with the daily routine, the weekly scorecard and monthly events, and double down on whatever is bringing the most bookings.</p>`;
+    return `<div class="phase"><div class="phase-head"><h3>${esc(p.name)}</h3><span class="note">${esc(p.goal)}</span></div>${body}</div>`}).join("");
+}
+
+/* ---------- contacts ---------- */
+function copyBtn(v){return `<button class="copy" data-copy="${esc(v)}">Copy</button>`}
+function renderContacts(){
+  const box=document.getElementById("contactList");
+  if(!CONTACTS.length){box.innerHTML=`<p class="note">Contacts are being added.</p>`;return}
+  const groups=[...new Set(CONTACTS.map(c=>c.g))];
+  box.innerHTML=groups.map(g=>`<div class="cgroup"><h3>${esc(g)}</h3>${CONTACTS.filter(c=>c.g===g).map(c=>`
+    <div class="ccard"><b>${esc(c.n)}</b>${c.ask?`<p class="ask">${esc(c.ask)}</p>`:""}
+      ${[].concat(c.p||[]).map(p=>`<div class="cline"><span>Phone: ${esc(p)}</span>${copyBtn(p.replace(/^[^0-9+]*/,""))}</div>`).join("")}
+      ${[].concat(c.e||[]).map(e=>`<div class="cline"><span>Email: ${esc(e)}</span>${copyBtn(e.replace(/^.*?:\s*/,""))}</div>`).join("")}
+      ${c.u?`<div class="cline"><span>Web: <a href="${esc(c.u.startsWith("http")?c.u:"https://"+c.u)}" target="_blank" rel="noopener">${esc(c.u.replace(/^https?:\/\//,""))}</a></span></div>`:""}
+      ${c.a?`<div class="cline"><span>Address: ${esc(c.a)}</span></div>`:""}
+      ${c.note?`<p class="note">${esc(c.note)}</p>`:""}
+    </div>`).join("")}</div>`).join("");
+}
+
+/* ---------- templates ---------- */
+document.getElementById("tplList").innerHTML=TEMPLATES.map((t,i)=>
+  `<div class="tpl"><div class="tpl-head"><h3>${esc(t.t)}</h3><button class="btn" data-tpl="${i}">Copy message</button></div><pre id="tpl-${i}">${esc(t.b)}</pre></div>`).join("");
+
+/* ---------- scorecard ---------- */
+const METRICS=[["enq","WhatsApp/phone enquiries"],["book","New bookings"],["nights","Room-nights sold"],["occ","Occupancy %"],["rev","Revenue (GH₵)"],["gr","Google reviews (total)"],["fol","Instagram + TikTok followers"],["day","Day-pass / event visitors"]];
+function renderScore(){
+  const rooms=+(state.rooms||12);
+  document.getElementById("roomCount").value=rooms;
+  let h=`<thead><tr><th>Week</th>${METRICS.map(m=>`<th>${m[1]}</th>`).join("")}</tr></thead><tbody>`;
+  for(let w=1;w<=13;w++){
+    h+=`<tr><td>Week ${w}</td>${METRICS.map(([k])=>{
+      if(k==="occ"){const n=+state[`w${w}-nights`];return `<td style="font-variant-numeric:tabular-nums">${n?Math.round(n/(rooms*7)*100)+"%":"–"}</td>`}
+      const v=state[`w${w}-${k}`]??"";return `<td><input type="number" min="0" id="w${w}-${k}" data-w="w${w}-${k}" value="${esc(v)}" aria-label="Week ${w} ${k}"></td>`}).join("")}</tr>`;
+  }
+  document.getElementById("scoreTable").innerHTML=h+"</tbody>";
+}
+document.getElementById("roomCount").addEventListener("change",e=>{state.rooms=Math.max(1,+e.target.value||12);save();renderScore()});
+document.getElementById("scoreTable").addEventListener("change",e=>{
+  const k=e.target.dataset.w;if(!k)return;state[k]=e.target.value;save();if(k.endsWith("-nights"))renderScore();
+});
+
+/* ---------- checkbox + copy handling ---------- */
+document.addEventListener("change",e=>{
+  const k=e.target.dataset&&e.target.dataset.k;if(!k)return;
+  state[k]=e.target.checked;save();
+  if(k.startsWith("s-")){
+    const i=+k.split("-")[1];const card=document.getElementById(`idea-${i+1}`);
+    if(card){const d=IDEAS[i];const n=d.steps.filter((_,j)=>state[`s-${i}-${j}`]).length;const done=n===d.steps.length;
+      card.classList.toggle("done",done);const pill=card.querySelector(".meta .pill:last-child");pill.textContent=`${n}/${d.steps.length} steps`;pill.classList.toggle("ok",done)}
+    renderTimeline();
+  }
+  updateBar();
+});
+function copyText(text,btn){
+  const old=btn.textContent;
+  const ok=()=>{btn.textContent="Copied";setTimeout(()=>btn.textContent=old,1500)};
+  try{navigator.clipboard.writeText(text).then(ok,()=>{fallback()})}catch(e){fallback()}
+  function fallback(){const r=document.createRange();const tgt=btn.closest(".tpl")?.querySelector("pre")||btn.previousElementSibling;if(tgt){r.selectNodeContents(tgt);const s=getSelection();s.removeAllRanges();s.addRange(r);btn.textContent="Selected, press copy"}}
+}
+document.addEventListener("click",e=>{
+  const b=e.target.closest("button");if(!b)return;
+  if(b.dataset.tpl!==undefined)copyText(TEMPLATES[+b.dataset.tpl].b,b);
+  else if(b.dataset.copy!==undefined)copyText(b.dataset.copy,b);
+});
+
+function updateBar(){
+  const keys=[...RESEARCH.map((_,i)=>`r-${i}`),...IDEAS.flatMap((d,i)=>d.steps.map((_,j)=>`s-${i}-${j}`))];
+  const done=keys.filter(k=>state[k]).length;
+  document.getElementById("barFill").style.width=(done/keys.length*100)+"%";
+  const ideasDone=IDEAS.filter((_,i)=>ideaDone(i)).length;
+  document.getElementById("barText").textContent=`${done} of ${keys.length} steps done · ${ideasDone} of ${IDEAS.length} ideas finished`;
+}
+
+RESEARCH.forEach((_,i)=>{const el=document.getElementById(`r-${i}`);if(el)el.checked=!!state[`r-${i}`]});
+renderFilters();renderIdeas();renderTimeline();renderContacts();renderScore();updateBar();
+</script>
+
+</body></html>

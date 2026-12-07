@@ -1,0 +1,801 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Jobsite AI Demo Kit</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Source+Sans+3:wght@400;600;700&family=JetBrains+Mono:wght@500;700&display=swap">
+<style>
+/* Layout: one narrow column; calculator = inputs beside a "work ticket" result; demos = trade tabs over an input/output pair */
+:root {
+  --bg: #eceff2;
+  --surface: #ffffff;
+  --ink: #18212b;
+  --muted: #5a6673;
+  --line: #d3d9df;
+  --accent: #e2a90a;      /* hi-vis yellow, used sparingly */
+  --accent-ink: #1a1400;
+  --blue: #1d5ea6;        /* blueprint blue */
+  --blue-soft: #e3edf8;
+  --good: #1f7a4a;
+  --warn: #9a5b00;
+  --display: "Barlow Condensed", "Arial Narrow", "Helvetica Neue", Arial, sans-serif;
+  --body: "Source Sans 3", "Segoe UI", Helvetica, Arial, sans-serif;
+  --mono: "JetBrains Mono", ui-monospace, Menlo, Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #11161c; --surface: #19212a; --ink: #e6ebf0; --muted: #9aa7b4; --line: #2c3743;
+    --accent: #f0c23a; --accent-ink: #1a1400; --blue: #7fb2ec; --blue-soft: #1c2b3d;
+    --good: #5cc48d; --warn: #e2a64a; color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #11161c; --surface: #19212a; --ink: #e6ebf0; --muted: #9aa7b4; --line: #2c3743;
+  --accent: #f0c23a; --accent-ink: #1a1400; --blue: #7fb2ec; --blue-soft: #1c2b3d;
+  --good: #5cc48d; --warn: #e2a64a; color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body {
+  background: var(--bg); color: var(--ink); font-family: var(--body); font-size: 17px; line-height: 1.5;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-block: 28px 56px;
+}
+.wrap { max-width: 1040px; margin: 0 auto; display: grid; gap: 40px; }
+h1, h2, h3 { font-family: var(--display); font-weight: 700; line-height: 1.05; text-wrap: balance; margin: 0; letter-spacing: 0.005em; }
+h1 { font-size: clamp(34px, 6vw, 54px); }
+h2 { font-size: clamp(28px, 4.2vw, 38px); }
+h3 { font-size: 24px; }
+p { margin: 0; }
+.eyebrow { font-family: var(--mono); font-size: 12px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--muted); }
+.lead { color: var(--muted); max-width: 62ch; font-size: 18px; }
+header { display: grid; gap: 12px; }
+.ruler { height: 10px; background-image: repeating-linear-gradient(90deg, var(--ink) 0 1px, transparent 1px 12px), repeating-linear-gradient(90deg, var(--ink) 0 1px, transparent 1px 60px); background-size: 100% 5px, 100% 10px; background-repeat: no-repeat; background-position: bottom, bottom; opacity: .35; }
+section { display: grid; gap: 20px; }
+.sec-head { display: grid; gap: 6px; }
+.sec-head p { color: var(--muted); max-width: 64ch; }
+
+/* Calculator */
+.calc { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); gap: 20px; align-items: start; }
+@media (max-width: 820px) { .calc { grid-template-columns: 1fr; } }
+.panel { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 20px; display: grid; gap: 16px; min-width: 0; }
+.controls { display: flex; flex-wrap: wrap; gap: 12px 16px; }
+.field { display: grid; gap: 4px; min-width: 0; flex: 1 1 180px; }
+label, .label { font-weight: 600; font-size: 15px; }
+select, input[type="number"], textarea {
+  font: inherit; color: var(--ink); background: var(--bg); border: 1px solid var(--line); border-radius: 8px; padding: 10px 12px; width: 100%;
+}
+select:focus-visible, input:focus-visible, textarea:focus-visible, button:focus-visible { outline: 3px solid var(--blue); outline-offset: 2px; }
+.task { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 4px 12px; padding-block: 12px; border-top: 1px solid var(--line); }
+.task:first-child { border-top: 0; }
+.task .name { font-weight: 600; }
+.task .nums { font-family: var(--mono); font-size: 14px; text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.task .nums b { color: var(--good); font-weight: 700; }
+.task input[type="range"] { grid-column: 1 / -1; width: 100%; accent-color: var(--blue); height: 28px; }
+.task .hint { grid-column: 1 / -1; color: var(--muted); font-size: 14px; margin-top: -4px; }
+
+.ticket { background: var(--surface); border: 2px solid var(--ink); border-radius: 10px; padding: 20px; display: grid; gap: 14px; position: sticky; top: calc(env(safe-area-inset-top, 0px) + 16px); }
+@media (max-width: 820px) { .ticket { position: static; } }
+.ticket .tag { display: inline-block; background: var(--accent); color: var(--accent-ink); font-family: var(--mono); font-size: 12px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; padding: 4px 8px; border-radius: 4px; justify-self: start; }
+.big { font-family: var(--display); font-size: 64px; line-height: 1; font-variant-numeric: tabular-nums; }
+.big small { font-size: 24px; color: var(--muted); margin-left: 4px; }
+.rows { display: grid; gap: 0; }
+.row { display: flex; justify-content: space-between; gap: 12px; padding-block: 10px; border-top: 1px dashed var(--line); }
+.row span:last-child { font-family: var(--mono); font-weight: 700; font-variant-numeric: tabular-nums; text-align: right; }
+.money { color: var(--good); }
+.fine { color: var(--muted); font-size: 14px; }
+
+/* Demos */
+.tabs { display: flex; flex-wrap: wrap; gap: 8px; }
+.tab { font: inherit; font-weight: 600; font-size: 15px; color: var(--ink); background: var(--surface); border: 1px solid var(--line); border-radius: 999px; padding: 8px 14px; cursor: pointer; }
+.tab[aria-selected="true"] { background: var(--ink); color: var(--bg); border-color: var(--ink); }
+.demo { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 20px; }
+@media (max-width: 820px) { .demo { grid-template-columns: 1fr; } }
+.demo-top { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 8px 16px; }
+.usual { font-family: var(--mono); font-size: 13px; color: var(--warn); }
+textarea { min-height: 220px; resize: vertical; line-height: 1.45; }
+.btns { display: flex; flex-wrap: wrap; gap: 10px; }
+.btn { font: inherit; font-weight: 700; font-size: 16px; border-radius: 8px; padding: 12px 18px; cursor: pointer; border: 2px solid var(--ink); background: var(--accent); color: var(--accent-ink); }
+.btn.secondary { background: transparent; color: var(--ink); border-color: var(--line); font-weight: 600; }
+.btn:disabled { opacity: .55; cursor: default; }
+.out { white-space: pre-wrap; overflow-wrap: anywhere; background: var(--bg); border: 1px solid var(--line); border-radius: 8px; padding: 14px; min-height: 220px; font-size: 16px; }
+.out.empty { color: var(--muted); }
+.clock { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 14px; padding: 12px 14px; border-radius: 8px; background: var(--blue-soft); }
+.clock .t { font-family: var(--mono); font-weight: 700; font-size: 22px; color: var(--blue); font-variant-numeric: tabular-nums; }
+.clock .vs { font-size: 15px; }
+.note { font-size: 14px; color: var(--muted); }
+.photo-pick { display: grid; gap: 8px; }
+.photo-pick img { max-height: 160px; width: auto; border-radius: 6px; border: 1px solid var(--line); }
+input[type="file"] { font: inherit; font-size: 15px; max-width: 100%; }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.chip { font-size: 14px; padding: 4px 10px; border-radius: 999px; background: var(--blue-soft); color: var(--blue); font-weight: 600; }
+.steps { list-style: none; margin: 0; padding: 0; display: grid; gap: 0; min-width: 0; }
+.step { display: grid; grid-template-columns: 28px minmax(0, 1fr); gap: 0 12px; position: relative; padding-bottom: 16px; }
+.step::before { content: ""; position: absolute; left: 13px; top: 28px; bottom: 0; width: 2px; background: var(--line); }
+.step:last-child::before { display: none; }
+.dot { width: 28px; height: 28px; border-radius: 50%; border: 2px solid var(--line); background: var(--surface); display: grid; place-items: center; font-family: var(--mono); font-size: 13px; font-weight: 700; color: var(--muted); z-index: 1; }
+.step.running .dot { border-color: var(--accent); background: var(--accent); color: var(--accent-ink); }
+.step.done .dot { border-color: var(--good); background: var(--good); color: var(--surface); }
+.step.done::before { background: var(--good); }
+.step-body { display: grid; gap: 4px; min-width: 0; padding-top: 3px; }
+.step-head { display: flex; flex-wrap: wrap; gap: 4px 10px; align-items: baseline; }
+.step-title { font-weight: 700; }
+.step-when { font-family: var(--mono); font-size: 12px; color: var(--muted); }
+.step-kind { font-family: var(--mono); font-size: 11px; letter-spacing: .08em; text-transform: uppercase; padding: 1px 6px; border-radius: 4px; background: var(--accent); color: var(--accent-ink); }
+.step-detail { white-space: pre-wrap; overflow-wrap: anywhere; font-size: 15px; color: var(--muted); }
+.step.done .step-detail.msg, .step.running .step-detail.msg { color: var(--ink); background: var(--bg); border: 1px solid var(--line); border-radius: 8px; padding: 10px 12px; }
+.step-detail.msg:empty { display: none; }
+input[type="text"] { font: inherit; color: var(--ink); background: var(--bg); border: 1px solid var(--line); border-radius: 8px; padding: 10px 12px; width: 100%; }
+footer { color: var(--muted); font-size: 14px; border-top: 1px solid var(--line); padding-top: 16px; }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+</style>
+
+<div class="wrap">
+  <header>
+    <div class="eyebrow">AI for the Trades</div>
+    <h1>See how much time AI can give back to your business</h1>
+    <p class="lead">Three tools. Add up the hours your office work eats every week. Watch the automations we build run on their own. Then watch AI do the paperwork live, in seconds.</p>
+    <div class="ruler" aria-hidden="true"></div>
+  </header>
+
+  <section aria-labelledby="calc-h">
+    <div class="sec-head">
+      <div class="eyebrow">Tool 1</div>
+      <h2 id="calc-h">Time and money calculator</h2>
+      <p>Pick your trade, then slide each bar to how many hours a week you really spend on it. The ticket on the right adds up what AI could take off your plate.</p>
+    </div>
+    <div class="calc">
+      <div class="panel">
+        <div class="controls">
+          <div class="field">
+            <label for="trade">Your trade</label>
+            <select id="trade"></select>
+          </div>
+          <div class="field">
+            <label for="rate">What your hour is worth ($)</label>
+            <input id="rate" type="number" min="10" max="500" step="5" value="75" inputmode="numeric">
+          </div>
+          <div class="field">
+            <label for="level">How much AI takes off</label>
+            <select id="level">
+              <option value="0.6">Play it safe</option>
+              <option value="1" selected>Typical</option>
+              <option value="1.25">Fully set up</option>
+            </select>
+          </div>
+        </div>
+        <div id="tasks"></div>
+      </div>
+
+      <aside class="ticket" aria-live="polite">
+        <span class="tag">Time back</span>
+        <div>
+          <div class="fine">Hours saved every week</div>
+          <div class="big" id="r-week">0<small>hrs</small></div>
+        </div>
+        <div class="rows">
+          <div class="row"><span>Hours saved per year</span><span id="r-year">0</span></div>
+          <div class="row"><span>Full work weeks back</span><span id="r-weeks">0</span></div>
+          <div class="row"><span>Value per year</span><span class="money" id="r-money">$0</span></div>
+          <div class="row"><span>Value per month</span><span class="money" id="r-month">$0</span></div>
+        </div>
+        <p class="fine">Based on 48 working weeks a year and 40-hour work weeks. Time-saved rates are our starting estimates for each task; real results depend on the business.</p>
+      </aside>
+    </div>
+  </section>
+
+  <section aria-labelledby="auto-h">
+    <div class="sec-head">
+      <div class="eyebrow">Tool 2</div>
+      <h2 id="auto-h">Automations: the work that does itself</h2>
+      <p>These are the workflows we set up for a client. Pick one, change the details if you like, and press Run. Each step lights up as it would happen in the business, with nobody touching a keyboard.</p>
+    </div>
+    <div class="tabs" role="tablist" id="wf-tabs"></div>
+    <div class="panel">
+      <div class="demo-top">
+        <h3 id="wf-title"></h3>
+        <span class="usual" id="wf-saves"></span>
+      </div>
+      <p class="fine" id="wf-desc"></p>
+      <div class="demo">
+        <div style="display:grid;gap:12px;align-content:start;min-width:0">
+          <div class="label" id="wf-trigger-label"></div>
+          <div id="wf-fields" style="display:grid;gap:10px"></div>
+          <div class="btns">
+            <button class="btn" id="wf-run">Run this automation</button>
+            <button class="btn secondary" id="wf-reset">Reset</button>
+          </div>
+          <div>
+            <div class="label" style="margin-bottom:6px">How we'd build it</div>
+            <div class="chips" id="wf-tools"></div>
+          </div>
+        </div>
+        <ol class="steps" id="wf-steps"></ol>
+      </div>
+      <p class="note" id="wf-status"></p>
+    </div>
+  </section>
+
+  <section aria-labelledby="demo-h">
+    <div class="sec-head">
+      <div class="eyebrow">Tool 3</div>
+      <h2 id="demo-h">Live demos: watch AI do the paperwork</h2>
+      <p>Each demo starts with a real-world example. Change the words to match the client's own job, then press the yellow button. The stopwatch shows how long it took.</p>
+    </div>
+    <div class="tabs" role="tablist" id="tabs"></div>
+    <div class="panel">
+      <div class="demo-top">
+        <h3 id="d-title"></h3>
+        <span class="usual" id="d-usual"></span>
+      </div>
+      <p class="fine" id="d-desc"></p>
+      <div class="demo">
+        <div style="display:grid;gap:10px;min-width:0">
+          <div class="photo-pick" id="photo-box" hidden>
+            <label for="photo">Photo of plans, a spec page, or the job site</label>
+            <input type="file" id="photo" accept="image/jpeg,image/png,image/webp">
+            <img id="photo-prev" alt="Selected photo" hidden>
+            <p class="note" id="photo-note"></p>
+          </div>
+          <label for="d-input" id="d-input-label">What you'd say or jot down</label>
+          <textarea id="d-input"></textarea>
+          <div class="btns">
+            <button class="btn" id="run">Run it with AI</button>
+            <button class="btn secondary" id="stop" hidden>Stop</button>
+            <button class="btn secondary" id="reset">Reset example</button>
+          </div>
+        </div>
+        <div style="display:grid;gap:10px;align-content:start;min-width:0">
+          <div class="clock" id="clock" hidden>
+            <span class="t" id="clock-t">0.0 sec</span>
+            <span class="vs" id="clock-vs"></span>
+          </div>
+          <div class="label">What AI writes</div>
+          <div class="out empty" id="out">Press "Run it with AI" to see the result here.</div>
+          <div class="btns">
+            <button class="btn secondary" id="copy" hidden>Copy the result</button>
+          </div>
+          <p class="note" id="status"></p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <footer>AI writes drafts. Always check prices, measurements, code and anything legal before it goes to a client.</footer>
+</div>
+
+<script>
+(function () {
+  const TASKS = [
+    { name: "Scheduling and reminders", cut: 0.5, hint: "Booking sales calls, estimates and trade partners, plus all the reminders" },
+    { name: "Client follow-up and messages", cut: 0.6, hint: "Calling back, updates, answering the same questions" },
+    { name: "Estimating and takeoffs", cut: 0.45, hint: "Building estimates, counting quantities for ordering" },
+    { name: "Trade partner bid analysis", cut: 0.5, hint: "Lining up sub bids and checking what's missing" },
+    { name: "Contracts, scopes and change orders", cut: 0.5, hint: "Scope of work, payment schedules, change orders" },
+    { name: "Purchasing and price shopping", cut: 0.4, hint: "Calling suppliers, comparing quotes, vendor setup forms" },
+    { name: "Bookkeeping, bills and invoices", cut: 0.45, hint: "Receipts, accounts payable, chasing what you're owed" },
+    { name: "Digging through email", cut: 0.6, hint: "Finding the email that matters and what they need" },
+    { name: "Daily logs and job notes", cut: 0.7, hint: "Writing up what happened on site" },
+    { name: "Social media and marketing", cut: 0.7, hint: "Posts, captions, review replies" }
+  ];
+  const TRADES = {
+    builder:     { label: "Home builder / remodeler", hours: [4, 5, 6, 2, 2, 3, 4, 3, 2, 2] },
+    plumber:     { label: "Plumber",                  hours: [4, 6, 3, 0.5, 1, 2, 4, 2, 1.5, 1] },
+    electrician: { label: "Electrician",              hours: [4, 5, 4, 1, 1, 2, 3, 2, 1.5, 1] },
+    hvac:        { label: "HVAC",                     hours: [4, 6, 3, 0.5, 1, 2, 3.5, 2, 1.5, 1.5] },
+    roofer:      { label: "Roofer",                   hours: [3, 5, 4, 1, 1.5, 2, 3, 2, 1.5, 2] },
+    landscaper:  { label: "Landscaper",               hours: [4, 4, 3, 0.5, 1, 2, 3, 1.5, 1, 2] },
+    other:       { label: "Other trade",              hours: [4, 5, 3, 1, 1.5, 2, 3, 2, 1.5, 1.5] }
+  };
+  const $ = id => document.getElementById(id);
+  const tradeSel = $("trade"), rateIn = $("rate"), levelSel = $("level"), tasksEl = $("tasks");
+  let hours = TRADES.builder.hours.slice();
+
+  for (const [k, t] of Object.entries(TRADES)) {
+    const o = document.createElement("option"); o.value = k; o.textContent = t.label; tradeSel.append(o);
+  }
+  const fmt = n => (Math.round(n * 10) / 10).toLocaleString("en-US");
+  const money = n => "$" + Math.round(n).toLocaleString("en-US");
+
+  function buildTasks() {
+    tasksEl.innerHTML = "";
+    TASKS.forEach((t, i) => {
+      const row = document.createElement("div"); row.className = "task";
+      const id = "task-" + i;
+      row.innerHTML = '<label class="name" for="' + id + '"></label><span class="nums"></span>' +
+        '<input type="range" id="' + id + '" min="0" max="20" step="0.5">' + '<span class="hint"></span>';
+      row.querySelector(".name").textContent = t.name;
+      row.querySelector(".hint").textContent = t.hint;
+      const r = row.querySelector("input");
+      r.value = hours[i];
+      r.addEventListener("input", () => { hours[i] = Number(r.value); calc(); });
+      tasksEl.append(row);
+    });
+  }
+  function calc() {
+    const mult = Number(levelSel.value) || 1;
+    const rate = Math.max(0, Number(rateIn.value) || 0);
+    let saved = 0;
+    [...tasksEl.children].forEach((row, i) => {
+      const s = hours[i] * Math.min(0.9, TASKS[i].cut * mult);
+      saved += s;
+      row.querySelector(".nums").innerHTML = fmt(hours[i]) + " hrs/wk &rarr; saves <b>" + fmt(s) + "</b>";
+    });
+    const year = saved * 48;
+    $("r-week").innerHTML = fmt(saved) + "<small>hrs</small>";
+    $("r-year").textContent = Math.round(year).toLocaleString("en-US");
+    $("r-weeks").textContent = fmt(year / 40);
+    $("r-money").textContent = money(year * rate);
+    $("r-month").textContent = money(year * rate / 12);
+  }
+  tradeSel.addEventListener("change", () => { hours = TRADES[tradeSel.value].hours.slice(); buildTasks(); calc(); });
+  rateIn.addEventListener("input", calc);
+  levelSel.addEventListener("change", calc);
+  buildTasks(); calc();
+
+  /* ---------- Live demos ---------- */
+  const FORMAT = "Write in plain text only: no markdown, no asterisks, no # symbols. Use short CAPITALIZED section headings on their own line and dashes for lists. Keep it practical and ready to use, written for a small trades business.";
+  const DEMOS = [
+    {
+      id: "log", tab: "Voice note to daily log", title: "Voice note to daily log + client update",
+      usualMin: 20, usual: "By hand: about 20 min",
+      desc: "The PM talks into their phone on the drive home. AI turns the ramble into a clean daily log and a friendly text for the homeowner.",
+      label: "The voice note (as it was spoken)",
+      input: "ok uh daily log for the Hendricks job on Maple. got here about 7. framing crew finished the second floor walls, started on the roof trusses but the crane was an hour late so we lost the morning basically. inspector came by at 2 for the footing, passed. we're short on 2x6s, need like 40 more, gotta call the yard. rain tomorrow so probably no roof work. mrs hendricks asked again about the kitchen window size, need to get back to her. tom cut his hand a little, first aid, he's fine.",
+      prompt: (t, x) => "You are the office assistant for a " + t + " business. Turn this rambling voice note from the job site into two things.\n1) DAILY LOG with sections: WORK COMPLETED, DELAYS, INSPECTIONS, MATERIALS NEEDED, WEATHER AND SCHEDULE, SAFETY, TO DO. Leave the date as a blank line to fill in.\n2) CLIENT UPDATE: a short, warm text message to the homeowner (3-4 sentences). Leave out internal details like injuries and crew problems.\n" + FORMAT + "\n\nVoice note:\n" + x,
+      example: "DAILY LOG: Hendricks Residence, Maple St.\nDate: ________   Arrived: 7:00 AM\n\nWORK COMPLETED\n- Framing crew finished second-floor walls\n- Started setting roof trusses\n\nDELAYS\n- Crane arrived 1 hour late; most of the morning lost\n\nINSPECTIONS\n- Footing inspection at 2:00 PM: PASSED\n\nMATERIALS NEEDED\n- About 40 more 2x6s (call the lumber yard)\n\nWEATHER AND SCHEDULE\n- Rain forecast tomorrow; roof work likely on hold\n\nSAFETY\n- Tom: minor hand cut, first aid given, back to work\n\nTO DO\n- Call yard for 2x6s\n- Get back to Mrs. Hendricks on the kitchen window size\n\nCLIENT UPDATE\nHi Mrs. Hendricks! Good day on site: the second-floor walls are done and we've started on the roof. Your footing inspection passed this afternoon. Rain may pause roof work tomorrow, and I'll have your kitchen window answer for you by end of day. Thanks!"
+    },
+    {
+      id: "co", tab: "Notes to change order", title: "Scribbled notes to a change order",
+      usualMin: 30, usual: "By hand: about 30 min",
+      desc: "A few lines from the truck become a professional change order with line items, markup, totals and signature lines.",
+      label: "The rough notes",
+      input: "hendricks want to add a pot filler over the range plus move the island outlet. plumber says $650 for pot filler incl rough in, electrician $180 to move outlet. add 10% markup. adds 1 day. need it signed before we close up walls next tues.",
+      prompt: (t, x) => "You are the office assistant for a " + t + " business. Turn these rough notes into a professional CHANGE ORDER the client can sign. Include: change order number and date as blanks, project name, DESCRIPTION OF CHANGE with numbered line items and prices, SUBTOTAL, MARKUP, TOTAL (do the math carefully and show it), SCHEDULE IMPACT, a short terms line, and signature and date lines for the client and contractor.\n" + FORMAT + "\n\nNotes:\n" + x,
+      example: "CHANGE ORDER #____\nProject: Hendricks Residence      Date: ________\n\nDESCRIPTION OF CHANGE\n1. Add pot filler faucet above range, including rough-in plumbing ..... $650.00\n2. Relocate island electrical outlet ..... $180.00\n\nSUBTOTAL ..... $830.00\nCONTRACTOR MARKUP (10%) ..... $83.00\nTOTAL CHANGE ..... $913.00\n\nSCHEDULE IMPACT\n- Adds 1 working day to the schedule\n\nTERMS\n- This change order must be signed before walls are closed on Tuesday, ________. Work proceeds once signed. Amount is added to the contract total.\n\nClient signature: ______________________   Date: ________\nContractor signature: __________________   Date: ________"
+    },
+    {
+      id: "bids", tab: "Sub bids to comparison", title: "Trade partner bids to an apples-to-apples comparison",
+      usualMin: 40, usual: "By hand: about 40 min",
+      desc: "Paste the bids from your subs. AI lines them up, shows what each one includes and leaves out, and flags what to ask before you pick.",
+      label: "The bids (paste or type them in)",
+      input: "BID 1 - Summit Drywall: $18,400. Hang, tape and finish level 4 throughout. Includes materials and cleanup. Excludes garage. 3 weeks.\n\nBID 2 - Pro Wall Inc: $16,900. Hang and finish level 4. Labor only, builder supplies board and mud. 2.5 weeks.\n\nBID 3 - Rivera Interiors: $19,750. Level 5 in great room, level 4 elsewhere. Includes garage with fire-rated board, materials and cleanup. 3 weeks.",
+      prompt: (t, x) => "You are an experienced estimator for a " + t + " business. Compare these trade partner bids. Write: SIDE BY SIDE (for each bidder: price, what's included, what's excluded, schedule), WHAT'S MISSING (gaps that make bids not apples-to-apples, and what each gap might add, described in words, no invented dollar figures), RED FLAGS, QUESTIONS TO ASK EACH BIDDER, and BOTTOM LINE (which bid looks strongest and why, noting the owner makes the final call).\n" + FORMAT + "\n\nBids:\n" + x,
+      example: "SIDE BY SIDE\n- Summit Drywall: $18,400. Level 4 throughout, materials and cleanup included. Garage excluded. 3 weeks.\n- Pro Wall Inc: $16,900. Level 4, labor only (you buy board and mud). Cleanup not mentioned. 2.5 weeks.\n- Rivera Interiors: $19,750. Level 5 great room, level 4 elsewhere, garage with fire-rated board, materials and cleanup included. 3 weeks.\n\nWHAT'S MISSING\n- Pro Wall's price has no materials: add board, mud and tape to compare fairly\n- Summit excludes the garage, which Rivera includes\n- Only Rivera bid level 5 in the great room\n\nRED FLAGS\n- Pro Wall doesn't mention cleanup or haul-off\n\nQUESTIONS TO ASK EACH BIDDER\n- Summit: price to add the garage with fire-rated board?\n- Pro Wall: does the price include cleanup? Corner bead?\n- Rivera: price at level 4 in the great room, to compare?\n\nBOTTOM LINE\n- Once materials and the garage are added, Rivera is likely the most complete bid. Get the garage price from Summit before deciding. Your call."
+    },
+    {
+      id: "contract", tab: "Notes to contract", title: "Job notes to a contract with scope and payment schedule",
+      usualMin: 60, usual: "By hand: about 1 hour",
+      desc: "Give AI the basics of the job. It drafts the scope of work, inclusions and exclusions, and a payment schedule with the draw amounts worked out.",
+      label: "The job basics",
+      input: "Client: Jim and Anne Cole. Project: 14x20 covered patio, concrete slab, timber frame roof, 2 ceiling fans, 2 can lights. Price $38,500. 10% deposit, rest split evenly at slab poured, framing done, and completion. Start Nov 3, about 4 weeks. Permit included. Excludes landscaping repair.",
+      prompt: (t, x) => "You are the office manager for a " + t + " business. Draft a clear construction agreement from these notes with sections: PARTIES AND PROJECT, SCOPE OF WORK (dashed list), INCLUDED, NOT INCLUDED, CONTRACT PRICE, PAYMENT SCHEDULE (each draw with its trigger and dollar amount; do the math carefully so the draws add up to the price), SCHEDULE, CHANGES (all changes by signed change order), WARRANTY (leave as a blank to fill in), and signature and date lines. End with one line reminding the owner to have their attorney review their contract template.\n" + FORMAT + "\n\nNotes:\n" + x,
+      example: "PARTIES AND PROJECT\n- Client: Jim and Anne Cole\n- Project: 14' x 20' covered patio\n\nSCOPE OF WORK\n- Pour concrete patio slab\n- Build timber frame patio roof\n- Install 2 ceiling fans and 2 can lights\n- Pull and close out the building permit\n\nINCLUDED\n- Building permit\n\nNOT INCLUDED\n- Landscaping repair\n\nCONTRACT PRICE\n- $38,500.00\n\nPAYMENT SCHEDULE\n- Deposit at signing (10%): $3,850.00\n- When slab is poured: $11,550.00\n- When framing is done: $11,550.00\n- At completion: $11,550.00\n- Total: $38,500.00\n\nSCHEDULE\n- Start on or about November 3; about 4 weeks to complete\n\nCHANGES\n- Any change to the work must be agreed in a signed change order.\n\nWARRANTY\n- ______________________\n\nClient: ____________________  Date: ______\nContractor: ________________  Date: ______\n\nHave your attorney review your contract template before using it."
+    },
+    {
+      id: "reply", tab: "Angry text to calm reply", title: "Upset customer to a calm, professional reply",
+      usualMin: 15, usual: "By hand: about 15 min (and a bad mood)",
+      desc: "Paste the angry message and the real reason. AI writes a calm reply that owns the problem and gives a clear plan.",
+      label: "The customer's message + what actually happened",
+      input: "CUSTOMER TEXT: This is ridiculous. You said the deck would be done last Friday and nobody has showed up all week. I'm paying you a lot of money and I can't get a straight answer. If I don't hear something today I'm calling someone else.\n\nWHAT REALLY HAPPENED: the composite boards got back-ordered, they arrive Thursday. Crew can finish Friday and Saturday. We should have called them.",
+      prompt: (t, x) => "You are helping the owner of a " + t + " business answer an upset customer. Write: 1) TEXT REPLY: a calm, honest text message (under 90 words) that apologizes for not communicating, explains the reason simply, gives the new plan with days, and offers a call. No excuses, no groveling. 2) PHONE CALL POINTS: 4-5 short talking points if the owner calls instead.\n" + FORMAT + "\n\n" + x,
+      example: "TEXT REPLY\nHi, you're right, and I'm sorry. We should have called you the minute the schedule changed. Your composite deck boards were back-ordered, and they arrive this Thursday. Our crew is booked to be at your house Friday and Saturday to finish the deck. I'll text you Thursday once the boards are in hand. Can I give you a quick call today to walk you through it?\n\nPHONE CALL POINTS\n- Start with the apology: we dropped the ball on communication\n- Explain the back-order simply; boards arrive Thursday\n- Give the plan: crew there Friday and Saturday to finish\n- Promise a Thursday text confirming the boards arrived\n- Ask if there's anything else on the job worrying them"
+    },
+    {
+      id: "post", tab: "Job notes to social post", title: "Finished job to Facebook and Instagram posts",
+      usualMin: 20, usual: "By hand: about 20 min",
+      desc: "A few details about a finished job become ready-to-post captions, plus a message asking the client for a review.",
+      label: "A few details about the job",
+      input: "just finished a full bathroom remodel. old 1980s pink tile and tub. now a walk-in shower, heated floors, floating vanity, big shampoo niche. took 3 weeks. client is a retired teacher, super happy with it.",
+      prompt: (t, x) => "You write social media for a " + t + " business. From these job details write: POST OPTION 1 (Facebook, friendly story style, 60-90 words), POST OPTION 2 (Instagram, short and punchy, with 6-8 local-style hashtags using [Town] as a placeholder), and REVIEW REQUEST (a short, polite text asking the client for a Google review). Don't invent facts beyond the details given.\n" + FORMAT + "\n\nJob details:\n" + x,
+      example: "POST OPTION 1 (FACEBOOK)\nGoodbye, 1980s pink tile! We just wrapped up a full bathroom remodel for a wonderful retired teacher here in town. In three weeks, the old tub came out and a walk-in shower went in, along with heated floors, a floating vanity and a big shampoo niche. Our client says it feels like a brand-new house. Thinking about updating your bathroom? Send us a message.\n\nPOST OPTION 2 (INSTAGRAM)\nPink tile to walk-in shower in 3 weeks. Heated floors. Floating vanity. One very happy client.\n#BathroomRemodel #[Town]Remodeling #WalkInShower #HeatedFloors #BeforeAndAfter #[Town]Homes #LocalContractor\n\nREVIEW REQUEST\nHi! It was a pleasure working on your bathroom. If you're happy with how it turned out, would you mind leaving us a quick Google review? It really helps a small business like ours. Thank you!"
+    },
+    {
+      id: "photo", tab: "Photo of plans to scope", title: "Photo of plans to a scope and takeoff",
+      usualMin: 45, usual: "By hand: about 45 min",
+      desc: "Snap a photo of a plan page, spec sheet or the job site. AI pulls out a draft scope of work and the questions to ask before you bid.",
+      label: "Anything to add about the job (optional)",
+      input: "Kitchen remodel. Client wants to keep the layout, new cabinets and counters. Budget is tight.",
+      photo: true,
+      prompt: (t, x) => "You are an experienced estimator for a " + t + " business. Look at the attached photo (a plan page, spec sheet, or job site photo) and the notes. Write: WHAT I SEE (2-3 lines), DRAFT SCOPE OF WORK (dashed list), LIKELY MATERIALS (dashed list, no prices), ROUGH TAKEOFF FOR ORDERING (only quantities you can actually read or count in the photo; label each as counted or estimated, and say to verify before ordering), EASY-TO-MISS ITEMS (dashed list), QUESTIONS TO ASK THE CLIENT BEFORE BIDDING (dashed list). If something is unclear in the photo, say so instead of guessing. Never give code rulings or prices.\n" + FORMAT + "\n\nNotes:\n" + (x || "(none)"),
+      example: "Example result (from a sample kitchen plan page)\n\nWHAT I SEE\n- A kitchen floor plan with an L-shaped cabinet run, a range on the long wall and a sink under the window.\n\nDRAFT SCOPE OF WORK\n- Remove existing cabinets and countertops\n- Install new base and wall cabinets in the existing layout\n- Template and install new countertops\n- Reconnect sink, faucet and dishwasher\n- Patch and paint walls behind old cabinets\n\nLIKELY MATERIALS\n- Base and wall cabinets, fillers, toe kick\n- Countertops and sink\n- Cabinet hardware\n\nEASY-TO-MISS ITEMS\n- Flooring gaps where old cabinets sat\n- Backsplash: new or patched?\n- Appliance haul-away\n\nQUESTIONS TO ASK THE CLIENT BEFORE BIDDING\n- Cabinet grade and finish?\n- Countertop material?\n- Keeping the current appliances?"
+    }
+  ];
+
+  const tabsEl = $("tabs"), out = $("out"), input = $("d-input"), runBtn = $("run"), stopBtn = $("stop"),
+        resetBtn = $("reset"), copyBtn = $("copy"), statusEl = $("status"), clock = $("clock"),
+        clockT = $("clock-t"), clockVs = $("clock-vs"), photoBox = $("photo-box"), photoIn = $("photo"),
+        photoPrev = $("photo-prev"), photoNote = $("photo-note");
+  let current = DEMOS[0], ctl = null, timer = null, liveOff = false, imagesOk = false;
+  const drafts = {};
+
+  const sampleP = (window.claude && typeof window.claude.use === "function")
+    ? window.claude.use("sample").catch(() => null) : Promise.resolve(null);
+  sampleP.then(async s => {
+    if (!s) { liveOff = true; statusEl.textContent = "Live AI isn't available in this view, so the demos show an example result."; return; }
+    try { const lim = await s.limits(); imagesOk = !!(lim && lim.images); } catch (e) { imagesOk = false; }
+    updatePhotoNote();
+  });
+
+  DEMOS.forEach((d, i) => {
+    const b = document.createElement("button");
+    b.className = "tab"; b.type = "button"; b.setAttribute("role", "tab"); b.id = "tab-" + d.id;
+    b.textContent = d.tab; b.setAttribute("aria-selected", i === 0 ? "true" : "false");
+    b.addEventListener("click", () => select(d));
+    tabsEl.append(b);
+  });
+
+  function updatePhotoNote() {
+    if (!current.photo) return;
+    photoIn.disabled = !imagesOk;
+    photoNote.textContent = imagesOk ? "Tip: take the photo straight on, in good light." :
+      (liveOff ? "" : "Photos can't be sent from this view. Press the button to see an example result.");
+  }
+
+  function select(d) {
+    if (ctl) ctl.abort();
+    drafts[current.id] = input.value;
+    current = d;
+    [...tabsEl.children].forEach(b => b.setAttribute("aria-selected", b.id === "tab-" + d.id ? "true" : "false"));
+    $("d-title").textContent = d.title;
+    $("d-usual").textContent = d.usual;
+    $("d-desc").textContent = d.desc;
+    $("d-input-label").textContent = d.label;
+    input.value = drafts[d.id] != null ? drafts[d.id] : d.input;
+    photoBox.hidden = !d.photo;
+    updatePhotoNote();
+    out.textContent = 'Press "Run it with AI" to see the result here.'; out.classList.add("empty");
+    clock.hidden = true; copyBtn.hidden = true;
+    if (!liveOff) statusEl.textContent = "";
+  }
+
+  photoIn.addEventListener("change", () => {
+    const f = photoIn.files && photoIn.files[0];
+    if (f) { photoPrev.src = URL.createObjectURL(f); photoPrev.hidden = false; } else { photoPrev.hidden = true; }
+  });
+
+  function startClock() {
+    const t0 = performance.now();
+    clock.hidden = false; clockVs.textContent = "AI is working...";
+    clockT.textContent = "0.0 sec";
+    clearInterval(timer);
+    timer = setInterval(() => { clockT.textContent = ((performance.now() - t0) / 1000).toFixed(1) + " sec"; }, 100);
+    return t0;
+  }
+  function stopClock(t0, d) {
+    clearInterval(timer);
+    const sec = Math.max(1, (performance.now() - t0) / 1000);
+    clockT.textContent = sec.toFixed(1) + " sec";
+    const times = Math.round((d.usualMin * 60) / sec);
+    clockVs.textContent = "with AI vs. about " + d.usualMin + " min by hand (" + times + "x faster)";
+  }
+
+  function showExample(d, why) {
+    out.classList.remove("empty");
+    out.textContent = d.example;
+    clock.hidden = true;
+    copyBtn.hidden = false;
+    statusEl.textContent = why;
+  }
+
+  runBtn.addEventListener("click", async () => {
+    const d = current;
+    const text = input.value.trim();
+    const s = await sampleP;
+    if (!s || liveOff) { showExample(d, "Example result. Live AI isn't available in this view."); return; }
+    const file = d.photo && imagesOk && photoIn.files && photoIn.files[0];
+    if (d.photo && !file) { showExample(d, imagesOk ? "No photo picked, so here is an example result. Pick a photo and run it again for a live one." : "Example result. Photos can't be sent from this view."); return; }
+    if (!text && !d.photo) { statusEl.textContent = "Type or paste something first."; return; }
+
+    const trade = TRADES[tradeSel.value].label.toLowerCase();
+    ctl = new AbortController();
+    runBtn.disabled = true; stopBtn.hidden = false; copyBtn.hidden = true;
+    out.classList.add("empty"); out.textContent = "Thinking...";
+    statusEl.textContent = "";
+    const t0 = startClock();
+    const opts = { signal: ctl.signal, cache: false, modelTier: d.photo ? "default" : "quick",
+      onText: ({ text }) => { out.classList.remove("empty"); out.textContent = text; } };
+    if (file) opts.images = [file];
+    try {
+      const res = await s(d.prompt(trade, text), opts);
+      out.classList.remove("empty"); out.textContent = res.text;
+      stopClock(t0, d);
+      copyBtn.hidden = false;
+      if (res.truncated) statusEl.textContent = "The answer was cut short. Try shorter notes.";
+    } catch (e) {
+      clearInterval(timer);
+      const code = e && e.code;
+      if (code === "cancelled") {
+        clock.hidden = true;
+        if (e.text) { out.textContent = e.text; } else { out.textContent = "Stopped."; }
+        statusEl.textContent = "Stopped.";
+      } else if (["not_granted", "sampling_disabled", "not_declared", "capability_disabled", "capability_removed"].includes(code)) {
+        liveOff = true;
+        showExample(d, "Live AI is turned off for this page, so this is an example result.");
+      } else if (code === "images_unavailable" || code === "image_rejected") {
+        showExample(d, code === "image_rejected" ? "That photo couldn't be used. Try a JPG or PNG under 20 MB. Showing an example for now." : "Photos can't be sent from this view. Showing an example result.");
+      } else if (code === "rate_limited") {
+        clock.hidden = true;
+        out.textContent = e.text || ""; statusEl.textContent = "Too many runs in a short time. Wait a minute, then press the button again.";
+      } else if (code === "refused") {
+        clock.hidden = true; out.textContent = ""; statusEl.textContent = "AI wouldn't write this one. Try changing the wording.";
+      } else {
+        clock.hidden = true;
+        out.textContent = e && e.text ? e.text : "";
+        statusEl.textContent = "Something went wrong reaching AI. Press the button to try again.";
+      }
+    } finally {
+      runBtn.disabled = false; stopBtn.hidden = true; ctl = null;
+    }
+  });
+  stopBtn.addEventListener("click", () => { if (ctl) ctl.abort(); });
+  resetBtn.addEventListener("click", () => { input.value = current.input; drafts[current.id] = null; });
+  copyBtn.addEventListener("click", () => {
+    const txt = out.textContent;
+    const done = () => { copyBtn.textContent = "Copied"; setTimeout(() => copyBtn.textContent = "Copy the result", 1500); };
+    try {
+      navigator.clipboard.writeText(txt).then(done, () => selectOut());
+    } catch (e) { selectOut(); }
+  });
+  function selectOut() {
+    const r = document.createRange(); r.selectNodeContents(out);
+    const sel = getSelection(); sel.removeAllRanges(); sel.addRange(r);
+    statusEl.textContent = "Text selected. Copy it with your device's copy command.";
+  }
+  select(DEMOS[0]);
+
+  /* ---------- Automation workflows ---------- */
+  const first = n => String(n || "").trim().split(/\s+/)[0] || "there";
+  const PLAIN = "Plain text only, no markdown, no quotation marks around it. Do not invent prices, dates or promises that are not in the details.";
+  const WORKFLOWS = [
+    {
+      id: "lead", tab: "New lead, answered in 60 seconds", title: "Every new lead gets answered in under a minute",
+      saves: "Saves about 3 hrs/week, and fewer lost jobs",
+      desc: "Someone fills out the form on your website or Facebook while you're on a job. Before they call the next contractor, they already have a personal reply and a way to book a visit.",
+      triggerLabel: "The form they filled out",
+      fields: [
+        { k: "name", label: "Name", v: "Sarah Miller" },
+        { k: "phone", label: "Phone", v: "(555) 214-8890" },
+        { k: "job", label: "Type of job", v: "Deck replacement, about 400 sq ft" },
+        { k: "msg", label: "Their message", v: "Our old deck is rotting. Hoping to have a new one before summer." }
+      ],
+      tools: ["Website or Facebook form", "Zapier", "AI", "Text messaging", "Google Sheets", "Online booking link"],
+      steps: [
+        { title: "New form comes in", when: "0 sec", detail: f => f.name + " asked about: " + f.job },
+        { title: "AI writes a personal reply", when: "+4 sec", kind: "AI",
+          prompt: (f, t) => "You work for a " + t + " business. Write a warm text message (under 60 words) replying to a new lead. Thank them by first name, mention their project specifically, say the owner will reach out today, and invite them to pick a time for a free site visit with this link: [booking link]. " + PLAIN + "\n\nLead name: " + f.name + "\nProject: " + f.job + "\nTheir message: " + f.msg,
+          fallback: f => "Hi " + first(f.name) + ", thanks for reaching out about your " + f.job.split(",")[0].toLowerCase() + "! We'd love to help you get it done before summer. The owner will call you today. Want to grab a time for a free site visit? Pick one here: [booking link]" },
+        { title: "Text sent from your business number", when: "+5 sec", detail: f => "Sent to " + f.name + " at " + f.phone },
+        { title: "Added to your lead list", when: "+6 sec", detail: f => "New row: today · " + f.name + " · " + f.phone + " · " + f.job + " · Status: New" },
+        { title: "You get a heads-up on your phone", when: "+6 sec", detail: f => "\"New lead: " + f.name + ", " + f.job.split(",")[0].toLowerCase() + ". Reply already sent.\"" },
+        { title: "No booking in 2 days? Follow-up goes out", when: "Day 2, 9:00 AM", detail: f => "\"Hi " + first(f.name) + ", just checking in on your project. Still happy to come take a look this week.\"" }
+      ]
+    },
+    {
+      id: "missed", tab: "Missed call text-back", title: "Missed a call? They get a text back right away",
+      saves: "Saves about 2 hrs/week of phone tag",
+      desc: "You can't answer the phone from a roof. The caller gets a text in seconds, tells you what they need, and AI sorts it so you know who to call back first.",
+      triggerLabel: "The missed call",
+      fields: [
+        { k: "phone", label: "Caller", v: "(555) 330-1172" },
+        { k: "when", label: "When", v: "2:14 PM, you're on a job" },
+        { k: "reply", label: "What they text back", v: "Hi, water heater is leaking all over the basement floor, can someone come today?" }
+      ],
+      tools: ["Business phone app", "Zapier", "AI", "Google Sheets"],
+      steps: [
+        { title: "Missed call detected", when: "0 sec", detail: f => f.phone + " · " + f.when },
+        { title: "Instant text to the caller", when: "+10 sec", detail: () => "\"Sorry we missed your call! We're on a job right now. Reply with what you need and we'll get right back to you.\"" },
+        { title: "Caller texts back", when: "+2 min", detail: f => "\"" + f.reply + "\"" },
+        { title: "AI sorts the request", when: "+2 min", kind: "AI",
+          prompt: (f, t) => "You sort incoming customer texts for a " + t + " business. Read this text and answer in exactly three short lines:\nJob: (what they need, 3-6 words)\nUrgency: (Emergency, Today, This week, or Just a quote) and a 3-6 word reason\nNext step: (one short action for the owner)\n" + PLAIN + "\n\nText: " + f.reply,
+          fallback: () => "Job: Leaking water heater\nUrgency: Emergency, water on the floor\nNext step: Call back now and send a tech today" },
+        { title: "Logged and flagged for you", when: "+2 min", detail: f => "Added to the lead list with the caller's number " + f.phone + ". Urgent jobs ping your phone right away." }
+      ]
+    },
+    {
+      id: "reviews", tab: "Job done to 5-star reviews", title: "Finished jobs turn into reviews on their own",
+      saves: "Saves about 1 hr/week, and more reviews every month",
+      desc: "Mark a job complete and the system thanks the client, asks for a review at the right time, follows up once, and drafts your reply when the review comes in.",
+      triggerLabel: "The job you just finished",
+      fields: [
+        { k: "name", label: "Client", v: "Linda Park" },
+        { k: "job", label: "Job", v: "Bathroom remodel with walk-in shower and heated floors" }
+      ],
+      tools: ["Job list or scheduling app", "Zapier", "AI", "Text messaging", "Google review link"],
+      steps: [
+        { title: "Job marked complete", when: "Day 0", detail: f => f.name + " · " + f.job },
+        { title: "AI writes a personal thank-you", when: "Day 1, 10:00 AM", kind: "AI",
+          prompt: (f, t) => "You work for a " + t + " business. Write a short, genuine thank-you text (under 50 words) to a client whose job just finished. Use their first name and mention the job. Do not ask for a review yet. " + PLAIN + "\n\nClient: " + f.name + "\nJob: " + f.job,
+          fallback: f => "Hi " + first(f.name) + ", thank you for trusting us with your " + f.job.split(" with ")[0].toLowerCase() + ". It was a pleasure working in your home. Enjoy it, and call us anytime if anything needs a tweak!" },
+        { title: "Review request with your link", when: "Day 3, 6:00 PM", detail: f => "\"Hi " + first(f.name) + ", if you're happy with the work, would you leave us a quick Google review? It means a lot to a small business: [review link]\"" },
+        { title: "One friendly reminder if no review", when: "Day 7", detail: () => "Sent only if they haven't left one. Then it stops." },
+        { title: "Review posts: AI drafts your reply", when: "When it comes in", detail: f => "You get: \"" + first(f.name) + " left you 5 stars. Suggested reply ready to approve.\"" }
+      ]
+    },
+    {
+      id: "invoice", tab: "Invoice chaser", title: "Late invoices get chased politely, without you",
+      saves: "Saves about 1.5 hrs/week, and gets paid faster",
+      desc: "When an invoice goes past due, polite reminders go out on a schedule. You only get pulled in if it's still unpaid after two weeks.",
+      triggerLabel: "The overdue invoice",
+      fields: [
+        { k: "name", label: "Client", v: "Mike Torres" },
+        { k: "num", label: "Invoice #", v: "1048" },
+        { k: "amt", label: "Amount", v: "$4,250.00" },
+        { k: "job", label: "Job", v: "Roof repair and new gutters" }
+      ],
+      tools: ["QuickBooks", "Zapier", "AI", "Email"],
+      steps: [
+        { title: "Invoice goes past due", when: "Day 0", detail: f => "Invoice #" + f.num + " · " + f.name + " · " + f.amt },
+        { title: "AI writes a friendly reminder", when: "Day 3", kind: "AI",
+          prompt: (f, t) => "You do the billing for a " + t + " business. Write a short, friendly payment reminder email (under 80 words) with a subject line on the first line starting with 'Subject:'. Assume it's an honest oversight, thank them for their business, include the invoice number and amount, and mention the pay link [pay link]. " + PLAIN + "\n\nClient: " + f.name + "\nInvoice: #" + f.num + "\nAmount: " + f.amt + "\nJob: " + f.job,
+          fallback: f => "Subject: Quick reminder: invoice #" + f.num + "\n\nHi " + first(f.name) + ",\nThanks again for choosing us for your " + f.job.toLowerCase() + ". Just a friendly reminder that invoice #" + f.num + " for " + f.amt + " is now past due. You can pay online here: [pay link]. If you've already sent it, thank you, and please ignore this note!" },
+        { title: "Second, firmer reminder", when: "Day 7", detail: f => "Same invoice, clearer wording: \"Invoice #" + f.num + " is now a week past due.\"" },
+        { title: "You get a call-them alert", when: "Day 14", detail: f => "\"" + f.name + " still owes " + f.amt + ". Time for a phone call.\"" },
+        { title: "Paid: thank-you sent, marked paid", when: "When they pay", detail: () => "Reminders stop automatically and QuickBooks is updated." }
+      ]
+    }
+  ];
+
+  WORKFLOWS.push(
+    {
+      id: "vip", tab: "Important email alert", title: "When a key person emails, you hear about it with everything ready",
+      saves: "Saves about 3 hrs/week of digging through email",
+      desc: "Emails from the people who matter (clients, builders, inspectors) get flagged right away. AI reads it, says what they want and by when, gathers the related info, and has a reply drafted.",
+      triggerLabel: "The email that just came in",
+      fields: [
+        { k: "from", label: "From", v: "Mark Ellis, Ridgeview Properties" },
+        { k: "subject", label: "Subject", v: "Lot 14 finish changes" },
+        { k: "body", label: "Email", v: "Hey, the buyer on lot 14 wants to upgrade to quartz in the kitchen and add pendant lights over the island. Can you send pricing and how much time it adds? Need it by Thursday for their meeting." }
+      ],
+      tools: ["Gmail or Outlook", "Zapier", "AI", "Google Drive", "Text alerts"],
+      steps: [
+        { title: "Email arrives from your key-people list", when: "0 sec", detail: f => f.from + ": \"" + f.subject + "\"" },
+        { title: "AI reads it and sums it up", when: "+5 sec", kind: "AI",
+          prompt: (f, t) => "You are the assistant to the owner of a " + t + " business. Read this email and write exactly four short lines:\nWho: (name and company)\nWants: (what they are asking for, one line)\nBy when: (deadline, or 'not stated')\nYou need to pull: (the info or numbers the owner must gather)\n" + PLAIN + "\n\nFrom: " + f.from + "\nSubject: " + f.subject + "\n\n" + f.body,
+          fallback: f => "Who: " + f.from + "\nWants: Pricing and added time to upgrade lot 14 to quartz counters plus island pendant lights\nBy when: Thursday, before the buyer meeting\nYou need to pull: Quartz quote, pendant fixture and install cost, schedule impact" },
+        { title: "Related info gathered", when: "+8 sec", detail: f => "Found in your files: the job folder for \"" + f.subject.split(" ").slice(0, 2).join(" ") + "\", the latest countertop quote, and the current schedule." },
+        { title: "Alert on your phone", when: "+9 sec", detail: f => "\"" + f.from.split(",")[0] + " needs pricing by Thursday. Summary and draft reply ready.\"" },
+        { title: "Draft reply waiting for your OK", when: "+10 sec", detail: () => "You check the numbers, tap send. Nothing goes out without you." }
+      ]
+    },
+    {
+      id: "vendor", tab: "New vendor setup (Ferguson)", title: "New supplier account set up in minutes, not an afternoon",
+      saves: "Saves about 1 hr every new vendor",
+      desc: "A supplier like Ferguson asks for a credit application, a W-9 and proof of insurance. AI fills it all from your saved company info and sends one clean packet.",
+      triggerLabel: "The vendor's request",
+      fields: [
+        { k: "vendor", label: "Vendor", v: "Ferguson" },
+        { k: "contact", label: "Their contact", v: "Amy Chen, branch credit dept." },
+        { k: "needs", label: "What they asked for", v: "Credit application, W-9, certificate of insurance" }
+      ],
+      tools: ["Email", "Google Drive company file", "PDF form filler", "Zapier", "AI"],
+      steps: [
+        { title: "Vendor request comes in", when: "0 sec", detail: f => f.vendor + " (" + f.contact + ") needs: " + f.needs },
+        { title: "Company info pulled from your saved file", when: "+3 sec", detail: () => "Legal name, address, tax ID, owner info, trade references, bank reference" },
+        { title: "W-9 and credit application filled in", when: "+10 sec", detail: f => "PDF forms filled and saved to the " + f.vendor + " folder for you to check and sign" },
+        { title: "Current insurance certificate attached", when: "+12 sec", detail: () => "Latest certificate pulled from your Drive. If it's expired, your insurance agent gets an automatic request." },
+        { title: "AI writes the cover email", when: "+15 sec", kind: "AI",
+          prompt: (f, t) => "You work in the office of a " + t + " business. Write a short, professional email (under 70 words, first line 'Subject: ...') to a supplier's credit contact, sending the attached documents to open an account. List the attachments. " + PLAIN + "\n\nVendor: " + f.vendor + "\nContact: " + f.contact + "\nAttachments: " + f.needs,
+          fallback: f => "Subject: New account documents for " + f.vendor + "\n\nHi " + first(f.contact) + ",\nThanks for your help setting up our account. Attached are our completed credit application, W-9, and certificate of insurance. Please let me know if you need anything else to get us approved.\n\nThank you!" },
+        { title: "Packet sent, renewal reminder set", when: "+16 sec", detail: () => "You get a reminder 30 days before the insurance certificate expires." }
+      ]
+    }
+  );
+
+  const wfTabs = $("wf-tabs"), wfFields = $("wf-fields"), wfSteps = $("wf-steps"), wfRun = $("wf-run"),
+        wfReset = $("wf-reset"), wfStatus = $("wf-status");
+  let wf = WORKFLOWS[0], wfRunId = 0, wfCtl = null;
+  const wfValues = {};
+
+  WORKFLOWS.forEach((w, i) => {
+    const b = document.createElement("button");
+    b.className = "tab"; b.type = "button"; b.setAttribute("role", "tab"); b.id = "wftab-" + w.id;
+    b.textContent = w.tab; b.setAttribute("aria-selected", i === 0 ? "true" : "false");
+    b.addEventListener("click", () => wfSelect(w));
+    wfTabs.append(b);
+  });
+
+  function readFields() {
+    const f = {};
+    wf.fields.forEach(fl => { const el = $("wf-" + wf.id + "-" + fl.k); f[fl.k] = (el ? el.value : fl.v).trim() || fl.v; });
+    return f;
+  }
+  function renderSteps(state) {
+    const f = readFields();
+    wfSteps.innerHTML = "";
+    wf.steps.forEach((s, i) => {
+      const li = document.createElement("li"); li.className = "step" + (state && state[i] ? " " + state[i] : "");
+      li.innerHTML = '<span class="dot"></span><div class="step-body"><div class="step-head"><span class="step-title"></span><span class="step-when"></span></div><div class="step-detail"></div><div class="step-detail msg"></div></div>';
+      li.querySelector(".dot").textContent = i + 1;
+      li.querySelector(".step-title").textContent = s.title;
+      li.querySelector(".step-when").textContent = s.when;
+      if (s.kind) { const k = document.createElement("span"); k.className = "step-kind"; k.textContent = s.kind; li.querySelector(".step-head").append(k); }
+      li.querySelector(".step-detail").textContent = s.detail ? s.detail(f) : (s.kind ? "Writes the message for this client." : "");
+      wfSteps.append(li);
+    });
+  }
+  function wfSelect(w) {
+    if (wfCtl) wfCtl.abort();
+    wfRunId++;
+    if (wf) wfValues[wf.id] = readFields();
+    wf = w;
+    [...wfTabs.children].forEach(b => b.setAttribute("aria-selected", b.id === "wftab-" + w.id ? "true" : "false"));
+    $("wf-title").textContent = w.title;
+    $("wf-saves").textContent = w.saves;
+    $("wf-desc").textContent = w.desc;
+    $("wf-trigger-label").textContent = w.triggerLabel;
+    wfFields.innerHTML = "";
+    const saved = wfValues[w.id] || {};
+    w.fields.forEach(fl => {
+      const wrap = document.createElement("div"); wrap.className = "field";
+      const id = "wf-" + w.id + "-" + fl.k;
+      wrap.innerHTML = '<label for="' + id + '"></label><input type="text" id="' + id + '">';
+      wrap.querySelector("label").textContent = fl.label;
+      const inp = wrap.querySelector("input"); inp.value = saved[fl.k] != null ? saved[fl.k] : fl.v;
+      inp.addEventListener("input", () => { if (!wfRun.disabled) renderSteps(); });
+      wfFields.append(wrap);
+    });
+    const chips = $("wf-tools"); chips.innerHTML = "";
+    w.tools.forEach(t => { const c = document.createElement("span"); c.className = "chip"; c.textContent = t; chips.append(c); });
+    wfRun.disabled = false; wfStatus.textContent = "";
+    renderSteps();
+  }
+  const wait = ms => new Promise(r => setTimeout(r, ms));
+  wfRun.addEventListener("click", async () => {
+    const myRun = ++wfRunId;
+    const f = readFields();
+    const trade = TRADES[tradeSel.value].label.toLowerCase();
+    const state = wf.steps.map(() => "");
+    renderSteps(state);
+    wfRun.disabled = true; wfStatus.textContent = "";
+    const items = () => [...wfSteps.children];
+    const s = await sampleP;
+    let usedExample = false;
+    for (let i = 0; i < wf.steps.length; i++) {
+      if (myRun !== wfRunId) return;
+      const step = wf.steps[i];
+      const li = items()[i];
+      li.className = "step running";
+      if (step.kind === "AI") {
+        const box = li.querySelector(".msg");
+        box.textContent = "Writing...";
+        let txt = null;
+        if (s && !liveOff) {
+          wfCtl = new AbortController();
+          try {
+            const res = await s(step.prompt(f, trade), { signal: wfCtl.signal, cache: false, modelTier: "quick",
+              onText: ({ text }) => { if (myRun === wfRunId) box.textContent = text; } });
+            txt = res.text;
+          } catch (e) {
+            if (e && e.code === "cancelled") return;
+            if (e && ["not_granted", "sampling_disabled", "not_declared", "capability_disabled", "capability_removed"].includes(e.code)) liveOff = true;
+            txt = null;
+          } finally { wfCtl = null; }
+        }
+        if (myRun !== wfRunId) return;
+        if (txt == null) { txt = step.fallback(f); usedExample = true; }
+        box.textContent = txt.trim();
+      } else {
+        await wait(i === 0 ? 500 : 850);
+      }
+      if (myRun !== wfRunId) return;
+      li.className = "step done";
+    }
+    wfRun.disabled = false;
+    wfStatus.textContent = usedExample
+      ? "Done. The AI step shows an example message because live AI isn't available in this view."
+      : "Done. In the real business this all happens on its own, while you're on the job.";
+  });
+  wfReset.addEventListener("click", () => {
+    if (wfCtl) wfCtl.abort();
+    wfRunId++; wfValues[wf.id] = null;
+    wf.fields.forEach(fl => { const el = $("wf-" + wf.id + "-" + fl.k); if (el) el.value = fl.v; });
+    wfRun.disabled = false; wfStatus.textContent = "";
+    renderSteps();
+  });
+  tradeSel.addEventListener("change", () => { if (!wfRun.disabled) renderSteps(); });
+  wfSelect(WORKFLOWS[0]);
+})();
+</script>
+
+</body></html>

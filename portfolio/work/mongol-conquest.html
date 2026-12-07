@@ -1,0 +1,207 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Shape of the Mongol Conquest</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: one wide chart is the page; a phase strip and a numbered event list explain it. */
+:root{
+  --bg:#F2F4F1; --panel:#FFFFFF; --fg:#1B2321; --muted:#5C6763; --line:#D6DCD8;
+  --sky:#2B4C8C;      /* the unified empire: "eternal blue sky" */
+  --yuan:#B4473A; --horde:#C08A1E; --chag:#3F8565; --ilkh:#7457A3;
+  --band:rgba(43,76,140,.06);
+  --display:"Bricolage Grotesque", "Segoe UI", system-ui, sans-serif;
+  --body:"Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --mono:"IBM Plex Mono", ui-monospace, Menlo, Consolas, monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#121816; --panel:#19211E; --fg:#E6ECE9; --muted:#9AA6A1; --line:#2C3733;
+  --sky:#6F95DB; --yuan:#E07766; --horde:#E2B24F; --chag:#6BBE93; --ilkh:#A88AD8;
+  --band:rgba(111,149,219,.08); color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#121816; --panel:#19211E; --fg:#E6ECE9; --muted:#9AA6A1; --line:#2C3733;
+  --sky:#6F95DB; --yuan:#E07766; --horde:#E2B24F; --chag:#6BBE93; --ilkh:#A88AD8;
+  --band:rgba(111,149,219,.08); color-scheme:dark}
+body{background:var(--bg);color:var(--fg);font-family:var(--body);font-size:15px;line-height:1.55}
+.wrap{max-width:1040px;margin:0 auto;padding-block:32px 56px;
+  padding-left:max(16px, env(safe-area-inset-left, 0px));padding-right:max(16px, env(safe-area-inset-right, 0px));
+  display:grid;gap:28px}
+h1{font-family:var(--display);font-weight:700;font-size:clamp(28px,5vw,44px);line-height:1.08;margin:0;text-wrap:balance;letter-spacing:-.01em}
+h2{font-family:var(--display);font-weight:700;font-size:20px;margin:0 0 10px;text-wrap:balance}
+.lede{max-width:64ch;color:var(--muted);margin:10px 0 0;font-size:16px}
+.lede b{color:var(--fg);font-weight:600}
+.figure{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:16px 16px 12px;display:grid;gap:10px;min-width:0}
+.legend{display:flex;flex-wrap:wrap;gap:8px 18px;font-size:13px;color:var(--muted)}
+.legend span{display:inline-flex;align-items:center;gap:7px}
+.legend i{width:12px;height:12px;border-radius:2px;display:inline-block}
+.scroll{overflow-x:auto;-webkit-overflow-scrolling:touch}
+svg{display:block;width:100%;min-width:720px;height:auto;font-family:var(--body)}
+.readout{font-family:var(--mono);font-size:12.5px;color:var(--muted);min-height:1.6em;font-variant-numeric:tabular-nums}
+.readout b{color:var(--fg);font-weight:500}
+.note{font-size:12.5px;color:var(--muted);margin:0}
+.phases{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+@media (max-width:760px){.phases{grid-template-columns:1fr}}
+.phase{border-top:3px solid var(--c);padding-top:10px;min-width:0}
+.phase .k{font-family:var(--mono);font-size:12px;color:var(--muted);letter-spacing:.04em;text-transform:uppercase}
+.phase h3{font-family:var(--display);font-size:18px;margin:2px 0 6px}
+.phase p{margin:0;color:var(--muted)}
+.phase p b{color:var(--fg);font-weight:600}
+ol.events{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 28px}
+@media (max-width:760px){ol.events{grid-template-columns:1fr}}
+ol.events li{display:grid;grid-template-columns:26px 74px 1fr;gap:8px;align-items:baseline;padding:6px 0;border-bottom:1px solid var(--line)}
+.num{font-family:var(--mono);font-size:11px;width:20px;height:20px;border-radius:50%;display:inline-grid;place-items:center;background:var(--fg);color:var(--bg)}
+.yr{font-family:var(--mono);font-size:13px;color:var(--muted);font-variant-numeric:tabular-nums}
+.why{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px 28px}
+@media (max-width:760px){.why{grid-template-columns:1fr}}
+.why p{margin:0;color:var(--muted);max-width:60ch}
+.why p b{color:var(--fg)}
+</style>
+
+<div class="wrap">
+  <header>
+    <h1>The shape of the Mongol conquest</h1>
+    <p class="lede">Land held, in millions of square kilometres, 1206&ndash;1502. The shape has three parts: <b>a steep climb</b> for 54 years, <b>a high, flat top</b> after the empire split four ways in 1260, and <b>a staircase down</b> as each piece fell on its own.</p>
+  </header>
+
+  <section class="figure" aria-label="Stacked area chart of Mongol territory over time">
+    <div class="legend" id="legend"></div>
+    <div class="scroll"><svg id="chart" viewBox="0 0 960 440" role="img" aria-label="Territory rises from about 1.5 million square kilometres in 1206 to about 24 million by 1279, holds near that until 1335, then drops in steps to under 4 million by 1502."></svg></div>
+    <div class="readout" id="readout">Move over the chart to see each year's breakdown.</div>
+    <p class="note">Rough estimates. Steppe empires had loose, shifting borders, and historians' figures differ by a few million km². The peak of about 24 million km² is the commonly cited figure (Taagepera). After 1260 the four khanates are stacked: their combined land, no longer one state. The Yuan band continues as the Northern Yuan in Mongolia after 1368, and the Chagatai band as Moghulistan after the 1340s split.</p>
+  </section>
+
+  <section class="phases">
+    <div class="phase" style="--c:var(--sky)">
+      <div class="k">1206&ndash;1260</div>
+      <h3>The climb</h3>
+      <p>Genghis Khan unites the steppe tribes, then takes northern China, Central Asia and Persia. His sons and grandsons push into Russia, Eastern Europe and the Middle East. It is the <b>fastest land expansion on record</b>, but it pauses each time a Great Khan dies and the princes ride home to pick the next one.</p>
+    </div>
+    <div class="phase" style="--c:var(--horde)">
+      <div class="k">1260&ndash;1335</div>
+      <h3>The flat top</h3>
+      <p>Defeat at Ain Jalut and a civil war over the throne break the empire into four khanates. Kublai's Yuan finishes off Song China in 1279, so the total keeps rising a little, but <b>the edges stop moving</b>: Japan, Vietnam, Java, Egypt and Europe all hold.</p>
+    </div>
+    <div class="phase" style="--c:var(--yuan)">
+      <div class="k">1335&ndash;1502</div>
+      <h3>The staircase down</h3>
+      <p>The pieces fall one at a time, and each one is a cliff, not a slope: the Ilkhanate in 1335, the Yuan out of China in 1368, the Golden Horde <b>splintering</b> through the 1400s until its last part is destroyed in 1502.</p>
+    </div>
+  </section>
+
+  <section>
+    <h2>The numbered moments</h2>
+    <ol class="events" id="events"></ol>
+  </section>
+
+  <section>
+    <h2>What the shape tells you</h2>
+    <div class="why">
+      <p><b>Fast growth needed one ruler.</b> The flat spots during the climb (1227, 1241, 1259) are deaths of Great Khans. Armies that were winning turned around to settle the succession. Once there was no single ruler after 1260, the climb stopped for good.</p>
+      <p><b>The edge was the grassland.</b> The conquest stalled where horses ran out of pasture or met the sea: Japan's coast, Vietnam's jungles, Syria's thin grazing, the forests of Western Europe.</p>
+      <p><b>The fall was in steps because the pieces were separate.</b> Each khanate had its own crisis (succession fights, the Black Death in the 1340s, rulers absorbed into the local culture), so each fell on its own schedule instead of all at once.</p>
+      <p><b>A shape like this is a summary, not a law.</b> &ldquo;Empires rise fast and fall slowly&rdquo; fits this one, but the Romans and Ottomans drew very different curves. It helps you read what happened. It doesn't tell you what a different empire will do.</p>
+    </div>
+  </section>
+</div>
+
+<script>
+(function(){
+  var SERIES = [
+    {key:'sky',  name:'United empire', pts:[[1206,1.5],[1209,2.2],[1211,2.6],[1215,4.2],[1218,5.5],[1221,9.5],[1227,12],[1234,14],[1236,14.5],[1241,20],[1251,21],[1256,21.8],[1259.9,23],[1260,0],[1510,0]]},
+    {key:'yuan', name:'Yuan (China, Mongolia)', pts:[[1259.9,0],[1260,9.5],[1271,10],[1279,11],[1300,11],[1367,11],[1368,3],[1400,3],[1510,2.5]]},
+    {key:'horde',name:'Golden Horde (Russia, steppe)', pts:[[1259.9,0],[1260,6],[1359,6],[1381,4.8],[1395,4.5],[1437,4.2],[1442,2.5],[1466,2],[1480,1.2],[1501.5,1],[1502,0],[1510,0]]},
+    {key:'chag', name:'Chagatai (Central Asia)', pts:[[1259.9,0],[1260,3.5],[1346,3.5],[1347,2],[1370,1.6],[1510,1.2]]},
+    {key:'ilkh', name:'Ilkhanate (Persia, Iraq)', pts:[[1259.9,0],[1260,3.75],[1334,3.75],[1335,3.6],[1336,0],[1510,0]]}
+  ];
+  var EVENTS = [
+    [1206,'1206','Temüjin is proclaimed Genghis Khan'],
+    [1215,'1215','Zhongdu (Beijing) falls to the Mongols'],
+    [1221,'1219–21','Khwarazmian Empire destroyed'],
+    [1227,'1227','Genghis Khan dies'],
+    [1234,'1234','Jin dynasty of northern China ends'],
+    [1241,'1241','Victories at Legnica and Mohi; Ögedei dies and the army turns back'],
+    [1258,'1258','Baghdad sacked, Abbasid caliphate ends'],
+    [1260,'1260','Mamluks win at Ain Jalut; civil war splits the empire'],
+    [1279,'1279','Song China falls; Yuan rules all of China'],
+    [1281,'1274, 1281','Invasions of Japan wrecked by storms'],
+    [1335,'1335','Ilkhanate collapses after its last khan dies'],
+    [1368,'1368','Ming drive the Yuan out of China'],
+    [1380,'1380','Moscow beats the Horde at Kulikovo'],
+    [1480,'1480','Standoff on the Ugra; Moscow stops paying tribute'],
+    [1502,'1502','Great Horde, last core of the Golden Horde, destroyed']
+  ];
+  var PHASES = [[1206,1260,'Climb'],[1260,1335,'Flat top'],[1335,1502,'Staircase down']];
+
+  var W=960,H=440,ml=48,mr=18,mt=44,mb=36, X0=1200,X1=1510,Y1=26;
+  var x=function(y){return ml+(y-X0)/(X1-X0)*(W-ml-mr)};
+  var yv=function(v){return H-mb-v/Y1*(H-mt-mb)};
+  function at(pts,t){
+    if(t<pts[0][0]) return 0;
+    for(var i=1;i<pts.length;i++){ if(t<=pts[i][0]){var a=pts[i-1],b=pts[i];return a[1]+(b[1]-a[1])*(t-a[0])/(b[0]-a[0]);} }
+    return pts[pts.length-1][1];
+  }
+  var years=[]; for(var t=1206;t<=1510;t+=0.5) years.push(t);
+  SERIES.forEach(function(s){ s.pts.forEach(function(p){ if(years.indexOf(p[0])<0) years.push(p[0]); }); });
+  years.sort(function(a,b){return a-b}); years=years.filter(function(t){return t>=1206&&t<=1510});
+
+  var NS='http://www.w3.org/2000/svg', svg=document.getElementById('chart');
+  function el(n,a,txt){var e=document.createElementNS(NS,n);for(var k in a)e.setAttribute(k,a[k]);if(txt!=null)e.textContent=txt;svg.appendChild(e);return e}
+  var css=getComputedStyle(document.documentElement);
+  function c(k){return 'var(--'+k+')'}
+
+  PHASES.forEach(function(p,i){
+    if(i%2===0) el('rect',{x:x(p[0]),y:mt-26,width:x(p[1])-x(p[0]),height:H-mb-mt+26,fill:c('band')});
+    el('text',{x:(x(p[0])+x(p[1]))/2,y:mt-12,'text-anchor':'middle','font-size':12,'font-weight':600,fill:c('muted'),'letter-spacing':'.06em'},p[2].toUpperCase());
+  });
+  for(var v=0;v<=25;v+=5){
+    el('line',{x1:ml,x2:W-mr,y1:yv(v),y2:yv(v),stroke:c('line'),'stroke-width':1});
+    el('text',{x:ml-8,y:yv(v)+4,'text-anchor':'end','font-size':11,fill:c('muted'),'font-family':'var(--mono)'},v);
+  }
+  el('text',{x:ml-8,y:mt-30,'text-anchor':'end','font-size':11,fill:c('muted')},'M km²');
+  for(var yr=1200;yr<=1500;yr+=50){
+    el('line',{x1:x(yr),x2:x(yr),y1:H-mb,y2:H-mb+5,stroke:c('muted')});
+    el('text',{x:x(yr),y:H-mb+20,'text-anchor':'middle','font-size':11,fill:c('muted'),'font-family':'var(--mono)'},yr);
+  }
+
+  var base=years.map(function(){return 0});
+  SERIES.forEach(function(s){
+    var top=years.map(function(t,i){return base[i]+at(s.pts,t)});
+    var d='M'+years.map(function(t,i){return x(t).toFixed(1)+','+yv(top[i]).toFixed(1)}).join('L');
+    for(var i=years.length-1;i>=0;i--) d+='L'+x(years[i]).toFixed(1)+','+yv(base[i]).toFixed(1);
+    el('path',{d:d+'Z',fill:c(s.key),'fill-opacity':0.88,stroke:c(s.key),'stroke-width':0.6});
+    base=top;
+  });
+  var total=function(t){return SERIES.reduce(function(a,s){return a+at(s.pts,t)},0)};
+  el('line',{x1:ml,x2:W-mr,y1:H-mb,y2:H-mb,stroke:c('fg'),'stroke-width':1});
+
+  el('text',{x:x(1300),y:yv(24.25)-10,'text-anchor':'middle','font-size':12,fill:c('fg'),'font-weight':600},'≈24M km² peak');
+
+  EVENTS.forEach(function(e,i){
+    var tx=x(e[0]), ty=yv(total(e[0]-0.01))-14;
+    if(e[0]===1502) ty=yv(total(1501))-14;
+    var g=document.createElementNS(NS,'g'); svg.appendChild(g);
+    var ci=document.createElementNS(NS,'circle'); ci.setAttribute('cx',tx); ci.setAttribute('cy',ty); ci.setAttribute('r',9); ci.setAttribute('fill',c('fg')); g.appendChild(ci);
+    var tt=document.createElementNS(NS,'text'); tt.setAttribute('x',tx); tt.setAttribute('y',ty+3.5); tt.setAttribute('text-anchor','middle'); tt.setAttribute('font-size',10); tt.setAttribute('font-family','var(--mono)'); tt.setAttribute('fill',c('bg')); tt.textContent=i+1; g.appendChild(tt);
+    var ti=document.createElementNS(NS,'title'); ti.textContent=e[1]+': '+e[2]; g.appendChild(ti);
+  });
+
+  var guide=el('line',{x1:0,x2:0,y1:mt-26,y2:H-mb,stroke:c('fg'),'stroke-width':1,'stroke-dasharray':'3 3',opacity:0});
+  var hit=el('rect',{x:ml,y:mt-26,width:W-ml-mr,height:H-mb-mt+26,fill:'transparent'});
+  var ro=document.getElementById('readout');
+  function show(evt){
+    var r=svg.getBoundingClientRect(), px=(evt.clientX-r.left)/r.width*W;
+    var t=Math.round(X0+(px-ml)/(W-ml-mr)*(X1-X0)); if(t<1206||t>1505){return}
+    guide.setAttribute('x1',x(t));guide.setAttribute('x2',x(t));guide.setAttribute('opacity',.6);
+    var parts=SERIES.map(function(s){var v=at(s.pts,t);return v>0.05?s.name.split(' (')[0]+' '+v.toFixed(1):null}).filter(Boolean);
+    ro.innerHTML='<b>'+t+'</b> · total '+total(t).toFixed(1)+'M km²'+(parts.length>1?' · '+parts.join(' · '):'');
+  }
+  hit.addEventListener('pointermove',show); hit.addEventListener('pointerdown',show);
+  hit.addEventListener('pointerleave',function(){guide.setAttribute('opacity',0)});
+
+  document.getElementById('legend').innerHTML=SERIES.map(function(s){return '<span><i style="background:var(--'+s.key+')"></i>'+s.name+'</span>'}).join('');
+  document.getElementById('events').innerHTML=EVENTS.map(function(e,i){return '<li><span class="num">'+(i+1)+'</span><span class="yr">'+e[1]+'</span><span>'+e[2]+'</span></li>'}).join('');
+})();
+</script>
+
+</body></html>

@@ -7,6 +7,7 @@
 <meta name="description" content="Dan T.: paid search manager, analyst and specialist. Google Ads, Microsoft Ads and Shopping, with live dashboards, automated reporting and Python tools built with Claude and GitHub.">
 <meta name="claude:search" content="Dan T. portfolio: paid search, Google Ads PPC, SEM, marketing analytics, data visualisation dashboards, Python tools for search terms, negative keywords, ad headlines and bulk sheets, automated reporting with GitHub Actions">
 <link rel="manifest" href="manifest.webmanifest">
+<script>if(!matchMedia("(prefers-reduced-motion: reduce)").matches)document.documentElement.classList.add("anim")</script>
 <meta name="theme-color" content="#0a1630">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -73,7 +74,33 @@ nav.top .wrap{display:flex;align-items:center;gap:20px;height:62px}
 
 .hero{padding:64px 0 0;position:relative}
 .hero::before{content:"";position:absolute;inset:-120px 0 auto;height:620px;background:radial-gradient(60% 60% at 70% 30%,var(--gwash),transparent 70%);pointer-events:none}
-.serp{position:relative;max-width:860px}
+.serp{position:relative;max-width:860px;z-index:1}
+#swarm{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:0}
+.hero .wrap{position:relative}
+.stats,.roles{position:relative;z-index:1}
+@media (min-width:1100px){.serp{max-width:780px}}
+@media (max-width:1099px){.hero{padding-top:128px}}
+.anim .result h1{visibility:hidden}
+.anim .result h1.go{visibility:visible}
+.w{display:inline-block;white-space:pre}
+.anim .w{animation:assemble 1s cubic-bezier(.18,.9,.2,1) both;animation-delay:var(--d)}
+@keyframes assemble{from{opacity:0;transform:translate(var(--dx),var(--dy)) rotate(var(--r)) scale(.4);filter:blur(10px)}60%{opacity:1;filter:blur(0)}}
+.result h1 .name{position:relative;display:inline-block}
+.result h1 .name::after{content:"";position:absolute;left:0;right:0;bottom:-.04em;height:.12em;border-radius:3px;background:var(--g);transform:scaleX(0);transform-origin:left}
+.anim .result h1 .name::after{animation:sweep .7s 1.5s cubic-bezier(.6,0,.2,1) forwards}
+html:not(.anim) .result h1 .name::after{transform:scaleX(1)}
+@keyframes sweep{to{transform:scaleX(1)}}
+.anim .spons{animation:rise .6s .05s both}
+.anim .result .desc{animation:rise .8s 1.35s both}
+.anim .callouts span{display:inline-block;animation:pop .5s both}
+.anim .callouts span:nth-child(1){animation-delay:1.7s}.anim .callouts span:nth-child(2){animation-delay:1.85s}.anim .callouts span:nth-child(3){animation-delay:2s}.anim .callouts span:nth-child(4){animation-delay:2.15s}
+.anim .sitelinks a{animation:rise .7s both;position:relative;overflow:hidden}
+.anim .sitelinks a:nth-child(1){animation-delay:2.3s}.anim .sitelinks a:nth-child(2){animation-delay:2.42s}.anim .sitelinks a:nth-child(3){animation-delay:2.54s}.anim .sitelinks a:nth-child(4){animation-delay:2.66s}
+.anim .sitelinks a::after{content:"";position:absolute;inset:0;background:linear-gradient(105deg,transparent 35%,color-mix(in srgb,var(--g) 28%,transparent) 50%,transparent 65%);transform:translateX(-120%);animation:shine 1.1s 3s ease-out forwards;pointer-events:none}
+@keyframes rise{from{opacity:0;transform:translateY(18px)}}
+@keyframes pop{from{opacity:0;transform:scale(.6) translateY(8px)}70%{transform:scale(1.06)}}
+@keyframes shine{to{transform:translateX(120%)}}
+.result{transition:transform .25s ease-out;transform-style:preserve-3d}
 .search{display:flex;align-items:center;gap:12px;background:var(--panel);border:1px solid var(--line);border-radius:999px;padding:14px 22px;box-shadow:var(--shadow);font-size:1.05rem}
 .search svg{flex:none;color:var(--mute)}
 #q{color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
@@ -202,6 +229,11 @@ nav.top .wrap{display:flex;align-items:center;gap:20px;height:62px}
 .tool{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:22px;display:flex;flex-direction:column;gap:12px;grid-column:span 2;min-width:0}
 .tool.wide{grid-column:span 3}
 .tool.full{grid-column:span 6;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:28px}
+.tool.half{grid-column:span 3}
+.tool.feat{border-color:color-mix(in srgb,var(--g) 45%,var(--line));box-shadow:0 0 0 1px color-mix(in srgb,var(--g) 18%,transparent),0 24px 60px -30px color-mix(in srgb,var(--g) 40%,transparent)}
+.tvid{position:relative;display:block;border-radius:12px;overflow:hidden;border:1px solid var(--line);background:var(--bg2);aspect-ratio:16/10;transition:transform .2s,border-color .2s}
+.tvid:hover{transform:translateY(-2px);border-color:var(--g)}
+.tvid video{width:100%;height:100%;object-fit:cover;object-position:top;display:block}
 .tool .tg{display:flex;flex-wrap:wrap;gap:6px}
 .tool p{color:var(--mute);margin:0;font-size:.93rem}
 .tool ul{margin:0;padding-left:18px;color:var(--mute);font-size:.9rem}
@@ -239,7 +271,24 @@ table.out td.m{font-family:"JetBrains Mono",monospace;font-size:.76rem}
 .rules div::before{counter-increment:r;content:"0" counter(r);font:600 .8rem/1 "JetBrains Mono",monospace;color:var(--g);display:block;margin-bottom:12px}
 .rules h3{font-size:1.15rem;margin-bottom:8px}
 .rules p{color:var(--mute);font-size:.95rem}
-.gal{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.reel{padding:72px 0 0}
+.reel-head{display:flex;align-items:baseline;gap:18px;flex-wrap:wrap;margin-bottom:16px}
+.reel-head .eyebrow{margin:0}
+.reel-head p{margin:0;color:var(--mute);font-size:.92rem}
+.reel-track{overflow:hidden;padding:10px 0 22px;-webkit-mask-image:linear-gradient(90deg,transparent,#000 5%,#000 95%,transparent);mask-image:linear-gradient(90deg,transparent,#000 5%,#000 95%,transparent)}
+.reel-row{display:flex;gap:16px;width:max-content;will-change:transform}
+.rt{flex:none;width:clamp(250px,30vw,400px);aspect-ratio:16/10;border-radius:14px;overflow:hidden;position:relative;border:1px solid var(--line);box-shadow:var(--shadow);background:var(--bg2);transition:transform .3s,border-color .3s;display:block}
+.rt:hover,.rt:focus-visible{transform:translateY(-5px) scale(1.02);border-color:var(--g)}
+.rt video{width:100%;height:100%;object-fit:cover;object-position:top;display:block}
+.rt-cap{position:absolute;left:0;right:0;bottom:0;padding:34px 14px 12px;background:linear-gradient(transparent,rgba(6,12,30,.94));color:#fff;display:flex;flex-direction:column;gap:2px}
+.rt-cap b{font:600 1rem/1.2 "Space Grotesk",sans-serif}
+.rt-cap small{color:#c9d3ee;font-size:.76rem}
+html:not(.anim) .reel-track{overflow-x:auto}
+.gal{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+.gal a{padding:0!important;overflow:hidden;display:flex!important;flex-direction:column}
+.gal .gm{aspect-ratio:16/10;background:var(--bg2);border-bottom:1px solid var(--line);overflow:hidden}
+.gal .gm video,.gal .gm img{width:100%;height:100%;object-fit:cover;object-position:top;display:block}
+.gal .gt{padding:14px 16px 16px}
 .gal a{display:block;text-decoration:none;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:18px;transition:border-color .15s,transform .15s}
 .gal a:hover{border-color:var(--g);transform:translateY(-2px)}
 .gal b{display:block;font-family:"Space Grotesk",sans-serif;margin-bottom:4px}
@@ -280,6 +329,7 @@ footer p{color:var(--mute);max-width:56ch}
   .case.flip > :first-child{order:0}
   .viewer{grid-template-columns:1fr}
   .dgrid{grid-template-columns:1fr}
+  .gal{grid-template-columns:repeat(2,minmax(0,1fr))!important}
   .fit{grid-template-columns:1fr}
   .dgrid.sm{grid-template-columns:repeat(2,minmax(0,1fr))}
   .tabs{flex-direction:row;overflow-x:auto;padding-bottom:6px}
@@ -287,7 +337,7 @@ footer p{color:var(--mute);max-width:56ch}
   .tab{flex:0 0 auto;max-width:240px;border-color:var(--line)}
   .tab small{display:none}
   .tools{grid-template-columns:1fr}
-  .tool,.tool.wide,.tool.full{grid-column:auto}
+  .tool,.tool.wide,.tool.full,.tool.half{grid-column:auto}
   .skills,.rules,.gal{grid-template-columns:1fr 1fr}
   .sitelinks{grid-template-columns:1fr 1fr}
   .cap{grid-template-columns:1fr}
@@ -329,7 +379,7 @@ footer p{color:var(--mute);max-width:56ch}
   <button id="theme" type="button" aria-label="Switch light or dark theme"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></button>
 </div></nav>
 
-<header class="hero" id="top"><div class="wrap">
+<header class="hero" id="top"><canvas id="swarm" aria-hidden="true"></canvas><div class="wrap">
   <div class="serp">
     <div class="search" role="img" aria-label="Search box: paid search manager, analyst or specialist">
       <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
@@ -339,7 +389,7 @@ footer p{color:var(--mute);max-width:56ch}
 
     <article class="result">
       <div class="spons"><span class="fav">DT</span><span><b>Sponsored</b> · Dan T. · Paid search manager · analyst · specialist</span></div>
-      <h1>Dan T. <span>turns ad spend and messy data into decisions people act on.</span></h1>
+      <h1><b class="name" style="font-weight:inherit">Dan T.</b> <span>turns ad spend and messy data into decisions people act on.</span></h1>
       <p class="desc">Paid search manager, analyst and specialist. I run and report on Google Ads, Microsoft Ads and Shopping campaigns, and I build my own dashboards, automated reports and Python tools with Claude and GitHub, so the numbers are ready before the meeting and every one can be traced back to its source.</p>
       <div class="callouts"><span>Google Ads &amp; Microsoft Ads</span><span>Search-term mining</span><span>Dashboards that recompute live</span><span>Python automation</span></div>
       <div class="sitelinks">
@@ -361,6 +411,10 @@ footer p{color:var(--mute);max-width:56ch}
 </div></header>
 
 <main>
+<section class="reel" aria-label="Showreel">
+  <div class="wrap reel-head"><span class="eyebrow">Showreel</span><p>Real screens, recorded live. Hover to pause, click any one to open it.</p></div>
+  <div class="reel-track"><div class="reel-row" id="reel"></div></div>
+</section>
 <section id="fit"><div class="wrap">
   <div class="sec-head">
     <div><span class="eyebrow">The fit</span><h2>Manager, analyst or specialist: the proof for each</h2></div>
@@ -473,7 +527,7 @@ footer p{color:var(--mute);max-width:56ch}
         <div><dt>What I built</dt><dd>An interactive plan: Google Business Profile and a review drive, Booking.com and Airbnb listings, a December package for diaspora visitors, and two Meta ad sets with a simple rule: after 7 days keep the ad with the lowest cost per WhatsApp enquiry and cut the rest.</dd></div>
         <div><dt>Measured by</dt><dd>A Monday scorecard: enquiries, bookings, room-nights, occupancy (worked out automatically), revenue, reviews, followers and event visitors. If a number hasn't moved after 3 weeks, the idea changes.</dd></div>
       </dl>
-      <p style="margin-top:20px"><a class="btn" href="https://claude.ai/artifact/AzwqvD5nEkEMF1pQJwTg7p" target="_blank" rel="noopener">Open the live plan ↗</a></p>
+      <p style="margin-top:20px"><a class="btn" href="work/hotel-plan.html">Open the live plan</a></p>
     </div>
     <div class="visual">
       <h4>The 13-week plan<span class="scale">, to scale</span></h4>
@@ -534,13 +588,33 @@ footer p{color:var(--mute);max-width:56ch}
 
   <div class="pipe" aria-label="How the tools connect">
     <div><b>Search-terms export</b>Google Ads, monthly, hundreds of thousands of rows</div>
-    <div><b>N-gram pipeline</b>Colab → Google Sheet cache</div>
+    <div><b>N-gram pipeline</b>Colab → Google Sheet → trends web app</div>
     <div><b>Movers report</b>What changed in cost and impressions</div>
     <div><b>Negative finder</b>Waste scored, upload sheet out</div>
     <div><b>Bulk sheet builder</b>Feed → campaigns, keywords, headlines</div>
   </div>
 
   <div class="tools">
+    <article class="tool full feat">
+      <div style="display:flex;flex-direction:column;gap:12px;min-width:0">
+        <div class="tg"><span class="chip g">N-grams</span><span class="chip">Google Colab</span><span class="chip">Google Sheets</span><span class="chip">Apps Script web app</span><span class="chip">Chart.js</span></div>
+        <h3>Search-term n-gram pipeline and trends app: see where the money goes, phrase by phrase</h3>
+        <p>Pick a site, upload its search-terms export, and the pipeline rolls every term into 1 to 4-word phrases by month: cost, impressions, clicks and conversion value. A web app on top turns that into the view on the right, so anyone on the team can answer "what are we paying for?" in seconds.</p>
+        <ul>
+          <li><b>Heatmap:</b> every phrase by month, colored by cost, conversion value, impressions, ROAS or CTR.</li>
+          <li><b>Trend lines:</b> search or click up to 8 phrases and compare them. "Heated gloves" peaks in winter, "mesh jacket" in summer, so budget can follow.</li>
+          <li><b>Cost vs. conversion value:</b> bubbles sized by impressions and colored by ROAS, so expensive, low-return phrases stand out.</li>
+          <li><b>Top 50 breakdown:</b> stacked by month, in dollars or as a share.</li>
+          <li><b>Scale:</b> reads 300,000 rows at a time and keeps the top 4,000 phrases per metric, per site.</li>
+        </ul>
+        <span class="file">Runs in Google Colab · writes to Google Sheets · web app reads the sheet</span>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:12px;min-width:0">
+        <a class="tvid" href="demos/ngram-trends.html" aria-label="Open the N-gram spend trends live demo"><video muted loop playsinline preload="none" poster="clips/ngram.jpg" data-src="clips/ngram.mp4" aria-label="N-gram spend trends app in use: phrases added to trend lines, metrics switched, heatmap recolored"></video><span class="live"><i></i>Live demo</span></a>
+        <div class="gacts"><a class="btn pri" href="demos/ngram-trends.html">Open the live demo</a><span class="file" style="margin:0">Sample data · 3 sites · 12 months</span></div>
+      </div>
+    </article>
+
     <article class="tool full">
       <div style="display:flex;flex-direction:column;gap:12px;min-width:0">
         <div class="tg"><span class="chip g">Negative keywords</span><span class="chip">pandas</span><span class="chip">scikit-learn</span><span class="chip">RapidFuzz</span><span class="chip">NLTK</span><span class="chip">multiprocessing</span></div>
@@ -605,21 +679,14 @@ footer p{color:var(--mute);max-width:56ch}
       <span class="file">Two-tab desktop app with a keyword refiner</span>
     </article>
 
-    <article class="tool">
-      <div class="tg"><span class="chip g">N-grams</span><span class="chip">Google Colab</span><span class="chip">gspread</span></div>
-      <h3>Search-term n-gram pipeline</h3>
-      <p>Pick a site from a dropdown, upload its search-terms export, and it rolls every term into 1 to 4-word n-grams by month: cost, impressions, conversion value and clicks. It reads 300,000 rows at a time, keeps the top 4,000 per metric, and writes the result to a Google Sheet that a web app reads.</p>
-      <span class="file">Runs in Google Colab · writes to Google Sheets</span>
-    </article>
-
-    <article class="tool">
+    <article class="tool half">
       <div class="tg"><span class="chip g">Anomalies</span><span class="chip">openpyxl</span><span class="chip">HTML report</span></div>
       <h3>Cost and impression movers report</h3>
       <p>Builds a movers report from the cached n-gram sheet: which phrases moved past a threshold this period. It turns each month into a daily rate so short and long months compare fairly, and says plainly when coverage can't be verified instead of guessing.</p>
       <span class="file">Reads the n-gram sheet · writes an HTML report</span>
     </article>
 
-    <article class="tool">
+    <article class="tool half">
       <div class="tg"><span class="chip g">Why it matters</span></div>
       <h3>What these add up to</h3>
       <p>Search-term mining, negatives, ad copy and builds are the four slowest recurring jobs in a large paid search account. Each tool turns hours of manual work into one run with a reviewable output, and keeps the judgment calls in front of a person.</p>
@@ -697,6 +764,52 @@ const tb=document.getElementById("theme");
 try{const t=localStorage.getItem("dt-theme");if(t)root.dataset.theme=t;}catch(e){}
 tb.addEventListener("click",()=>{const cur=root.dataset.theme||"dark",nx=cur==="dark"?"light":"dark";root.dataset.theme=nx;try{localStorage.setItem("dt-theme",nx)}catch(e){}});
 
+
+/* hero: headline words fly in and assemble */
+(()=>{const h=document.querySelector(".result h1");if(!h)return;
+  if(!document.documentElement.classList.contains("anim"))return;
+  let i=0;const rnd=(a,b)=>a+Math.random()*(b-a);
+  const walk=n=>{[...n.childNodes].forEach(c=>{if(c.nodeType===3){const f=document.createDocumentFragment();c.textContent.split(/(\s+)/).forEach(t=>{if(!t)return;if(/^\s+$/.test(t)){f.appendChild(document.createTextNode(t));return;}const w=document.createElement("span");w.className="w";w.textContent=t;
+      w.style.cssText=`--dx:${rnd(-260,260).toFixed(0)}px;--dy:${rnd(-160,160).toFixed(0)}px;--r:${rnd(-40,40).toFixed(0)}deg;--d:${(.15+i++*.07).toFixed(2)}s`;f.appendChild(w);});c.replaceWith(f);}
+    else if(c.nodeType===1&&!c.classList.contains("w"))walk(c);});};
+  walk(h);h.classList.add("go");
+  const card=document.querySelector(".result");if(matchMedia("(hover:hover)").matches)card.addEventListener("mousemove",e=>{const r=card.getBoundingClientRect(),x=(e.clientX-r.left)/r.width-.5,y=(e.clientY-r.top)/r.height-.5;card.style.transform=`perspective(1200px) rotateY(${x*3}deg) rotateX(${-y*3}deg)`;});
+  card.addEventListener("mouseleave",()=>card.style.transform="");
+})();
+/* hero: scattered data points come together into a rising chart */
+(()=>{const cv=document.getElementById("swarm");if(!cv||!cv.getContext)return;const cx=cv.getContext("2d"),hero=cv.parentElement,RM=matchMedia("(prefers-reduced-motion: reduce)").matches;
+  let W=0,H=0,dpr=1,P=[],box=null,t0=performance.now(),mx=-1e4,my=-1e4,run=true,col={g:"#ffc933",m:"#6f86c4"};
+  const probe=document.createElement("i");probe.style.display="none";hero.appendChild(probe);const rgb=v=>{probe.style.color=`var(${v})`;return getComputedStyle(probe).color;};const css=()=>{col={g:rgb("--g"),m:rgb("--mute")};};
+  function layout(){const r=hero.getBoundingClientRect();dpr=Math.min(2,devicePixelRatio||1);W=r.width;H=r.height;cv.width=W*dpr;cv.height=H*dpr;cx.setTransform(dpr,0,0,dpr,0,0);
+    const serp=hero.querySelector(".serp").getBoundingClientRect(),wrap=hero.querySelector(".wrap").getBoundingClientRect();
+    const wide=W>=1100,x0=wide?serp.right-r.left+44:wrap.left-r.left+22,x1=wrap.right-r.left-22,y0=wide?serp.top-r.top+60:16,hh=wide?Math.min(440,serp.height-90):Math.max(60,serp.top-r.top-34);
+    box={x:x0,y:y0,w:x1-x0,h:hh,wide};
+    const N=wide?Math.round(Math.min(1100,box.w*box.h/120)):260,tg=[];const nb=8,gap=box.w*.035,bw=(box.w-gap*(nb-1))/nb;
+    const heights=[.28,.36,.33,.47,.55,.52,.7,.86];const lineY=k=>box.y+box.h*(1-heights[k]-.1);
+    const nLine=Math.round(N*.42),nBar=N-nLine;
+    for(let j=0;j<nBar;j++){const k=j%nb,bh=box.h*heights[k]*.82;tg.push({x:box.x+k*(bw+gap)+Math.random()*bw,y:box.y+box.h-Math.random()*bh,c:"m"});}
+    for(let j=0;j<nLine;j++){const u=j/(nLine-1)*(nb-1),k=Math.min(nb-2,Math.floor(u)),f=u-k,xa=box.x+k*(bw+gap)+bw/2,xb=box.x+(k+1)*(bw+gap)+bw/2;tg.push({x:xa+(xb-xa)*f+(Math.random()-.5)*2,y:lineY(k)+(lineY(k+1)-lineY(k))*f+(Math.random()-.5)*3,c:"g"});}
+    box.end={x:box.x+(nb-1)*(bw+gap)+bw/2,y:lineY(nb-1)};
+    P=tg.map((g,j)=>{const o=P[j];return {x:o?o.x:Math.random()*W,y:o?o.y:Math.random()*H,vx:(Math.random()-.5)*.6,vy:(Math.random()-.5)*.6,tx:g.x,ty:g.y,c:g.c,d:Math.random()*900,s:g.c==="g"?2.2:1.7,ph:Math.random()*6.28};});
+  }
+  function frame(now){if(!run)return;const t=now-t0;cx.clearRect(0,0,W,H);
+    for(const p of P){const k=Math.max(0,Math.min(1,(t-500-p.d)/1600)),e=k*k*(3-2*k);
+      const wx=Math.sin(now/900+p.ph)*1.2,wy=Math.cos(now/1100+p.ph)*1.2;
+      if(k<=0){p.x+=p.vx;p.y+=p.vy;}else{p.x+=(p.tx+wx-p.x)*(.04+.1*e);p.y+=(p.ty+wy-p.y)*(.04+.1*e);}
+      const dx=p.x-mx,dy=p.y-my,d2=dx*dx+dy*dy;if(d2<6400){const f=(6400-d2)/6400*6;const d=Math.sqrt(d2)||1;p.x+=dx/d*f;p.y+=dy/d*f;}
+      cx.globalAlpha=(box.wide?1:.8)*(p.c==="g"?.95:.6);cx.fillStyle=p.c==="g"?col.g:col.m;cx.fillRect(p.x,p.y,p.s,p.s);}
+    if(t>2600){const a=Math.min(1,(t-2600)/600);cx.globalAlpha=a;cx.fillStyle=col.g;const r=4+Math.sin(now/300)*1.5;cx.beginPath();cx.arc(box.end.x,box.end.y,r,0,7);cx.fill();
+      cx.globalAlpha=a*.35;cx.beginPath();cx.arc(box.end.x,box.end.y,r+8+Math.sin(now/300)*3,0,7);cx.fill();
+      if(box.wide){cx.globalAlpha=a*.85;cx.fillStyle=col.m;cx.font='600 11px "JetBrains Mono",monospace';cx.fillText("MESSY DATA → ONE CLEAR TREND",box.x,box.y+box.h+26);}}
+    cx.globalAlpha=1;requestAnimationFrame(frame);}
+  css();layout();
+  if(RM){t0=-1e5;P.forEach(p=>{p.x=p.tx;p.y=p.ty;});}
+  new ResizeObserver(()=>{layout();}).observe(hero);
+  new MutationObserver(css).observe(document.documentElement,{attributes:true,attributeFilter:["data-theme"]});
+  hero.addEventListener("pointermove",e=>{const r=cv.getBoundingClientRect();mx=e.clientX-r.left;my=e.clientY-r.top;});hero.addEventListener("pointerleave",()=>{mx=my=-1e4;});
+  new IntersectionObserver(es=>{const v=es[0].isIntersecting;if(v&&!run){run=true;requestAnimationFrame(frame);}else if(!v)run=false;}).observe(hero);
+  requestAnimationFrame(frame);
+})();
 const reduce=matchMedia("(prefers-reduced-motion: reduce)").matches;
 const q=document.getElementById("q"),full=q.textContent;
 if(!reduce){const Q=JSON.parse(q.dataset.q);let k=0;q.textContent="";const wait=ms=>new Promise(r=>setTimeout(r,ms));
@@ -777,17 +890,28 @@ modes.forEach(b=>b.addEventListener("click",()=>setMode(b.dataset.mode)));
 grid.addEventListener("click",e=>{const b=e.target.closest("[data-open]");if(!b)return;setMode("one");show(b.dataset.open);document.getElementById("dashboards").scrollIntoView({behavior:RM?"auto":"smooth"});});
 
 const GAL=[
- ["Diamond Ledger Console","Two forecasting models, graded against results every day","https://claude.ai/artifact/YBHNdJPwk2kyiAa1PeFPtx"],
- ["Plan Track Record","Growth, start-year returns and risk against index funds since 2000","https://claude.ai/artifact/5Ck7UuVR8PiK6RJSLbLSZ7"],
- ["Holdout Review","Testing rules on years they were never tuned on","https://claude.ai/artifact/LxsFjUmhouQpCHgi7n4Ab6"],
- ["S&P 500 Pullbacks Since 2000","Every drop, how deep and how long to recover","https://claude.ai/artifact/GHC7M96JCn84WEGnzASHyp"],
- ["Speculator Crowding vs Price","Positioning data against price, one chart","https://claude.ai/artifact/ALEhYYqL2dPhQi2Z26zqcM"],
- ["Money Flow Box","Where money moved across markets this week","https://claude.ai/artifact/EVZ3KL8PXw1SnKEBtXfb6T"],
- ["Jobsite AI Demo Kit","Live AI demos and an ROI calculator for trade businesses","https://claude.ai/artifact/HU4AZ6h7gciEf9dCCfn3Fo"],
- ["AI for the Trades Syllabus","A course teaching tradespeople to use AI at work","https://claude.ai/artifact/2FeTwZraSz31phz2Ewzovg"],
- ["Shape of the Mongol Conquest","Data storytelling: an empire's growth drawn to scale","https://claude.ai/artifact/KR6CXpfR7HmXTphq3rttKg"]
+ ["Money Flow Box","Where money moved across markets, week by week since 2000","work/money-flow.html","c","money-flow"],
+ ["Speculator Crowding vs Price","Positioning data against price, one chart per market","work/speculator-crowding.html","c","speculator-crowding"],
+ ["S&P 500 Pullbacks Since 2000","Every drop, how deep, how long it took to recover and why","work/sp500-pullbacks.html","c","sp500-pullbacks"],
+ ["90-Day Hotel Comeback Plan","60 ideas, a weekly scorecard and ready-to-send messages","work/hotel-plan.html","c","hotel-plan"],
+ ["Jobsite AI Demo Kit","A time and money calculator and automation demos for trade businesses","work/jobsite-ai-kit.html","c","jobsite-ai-kit"],
+ ["Shape of the Mongol Conquest","Data storytelling: an empire's growth drawn to scale","work/mongol-conquest.html","c","mongol-conquest"],
+ ["Plan Track Record","Growth, start-year returns and risk against index funds since 2000","work/plan-track-record.html","i","work-plan-track-record"],
+ ["Holdout Review","Testing rules on years they were never tuned on","work/holdout-review.html","i","work-holdout-review"]
 ];
-document.getElementById("gal").innerHTML=GAL.map(([t,d,u])=>`<a href="${u}" target="_blank" rel="noopener"><b>${esc(t)}</b><span>${esc(d)}</span></a>`).join("");
+document.getElementById("gal").innerHTML=GAL.map(([t,d,u,k,m])=>`<a href="${u}"><div class="gm">${k==="c"?`<video muted loop playsinline preload="none" poster="reel/${m}.jpg" data-src="reel/${m}.mp4" aria-label="${esc(t)} in use"></video>`:`<img src="img/${m}.jpg" alt="${esc(t)}" loading="lazy" width="1280" height="800">`}</div><div class="gt"><b>${esc(t)}</b><span>${esc(d)}</span></div></a>`).join("");
+const REEL=[["hourly","Hourly Spend Pacing","Google Ads · live demo","demos/hourly-spend.html"],["ngram","N-gram Spend Trends","Search terms · live demo","demos/ngram-trends.html"],["money-flow","Money Flow Box","Animated data story","work/money-flow.html"],["teardown","Segment Teardown","Paid search · live demo","demos/segment-teardown.html"],["jobsite-ai-kit","Jobsite AI Demo Kit","Time and money calculator","work/jobsite-ai-kit.html"],["mkt","Marketing & Revenue Performance","Interactive dashboard","demos/marketing-performance.html"],["speculator-crowding","Speculator Crowding vs Price","Market data","work/speculator-crowding.html"],["hotel-plan","90-Day Hotel Comeback Plan","Marketing strategy","work/hotel-plan.html"],["rev","Marketing & Revenue Dashboard","Google Sheets","demos/revenue-dashboard.html"],["mongol-conquest","Shape of the Mongol Conquest","Data storytelling","work/mongol-conquest.html"],["sp500-pullbacks","S&P 500 Pullbacks","Interactive history","work/sp500-pullbacks.html"]];
+(()=>{const row=document.getElementById("reel");if(!row)return;
+  row.innerHTML=REEL.map(([c,t,k,u])=>`<a class="rt" href="${u}"><video muted loop playsinline preload="none" poster="reel/${c}.jpg" data-src="reel/${c}.mp4" aria-label="${esc(t)} in use"></video><span class="rt-cap"><b>${esc(t)}</b><small>${esc(k)}</small></span></a>`).join("");
+  const RMv=matchMedia("(prefers-reduced-motion: reduce)").matches,vs=()=>[...row.querySelectorAll("video")];
+  let on=false,hold=false,x=0,last=0,looping=false;
+  new IntersectionObserver(es=>{on=es[0].isIntersecting;vs().forEach(v=>{if(on){if(!v.getAttribute("src"))v.src=v.dataset.src;if(!RMv)v.play().catch(()=>{});}else v.pause();});if(on&&!RMv&&!looping){looping=true;last=0;requestAnimationFrame(tick);}},{threshold:.15}).observe(row.parentElement);
+  row.addEventListener("pointerenter",()=>hold=true);row.addEventListener("pointerleave",()=>hold=false);row.addEventListener("focusin",()=>hold=true);row.addEventListener("focusout",()=>hold=false);
+  function tick(now){if(!on){looping=false;return;}const dt=last?Math.min(50,now-last):16;last=now;if(!hold){x-=dt*.045;const f=row.firstElementChild,w=f.getBoundingClientRect().width+16;if(-x>=w){row.appendChild(f);x+=w;const v=f.querySelector("video");if(v&&v.paused&&!RMv)v.play().catch(()=>{});}row.style.transform=`translateX(${x}px)`;}requestAnimationFrame(tick);}
+})();
+(()=>{const RMg=matchMedia("(prefers-reduced-motion: reduce)").matches,gv=[...document.querySelectorAll("#gal video,.tvid video")];
+  const o=new IntersectionObserver(es=>es.forEach(e=>{const v=e.target;if(e.isIntersecting){if(!v.getAttribute("src"))v.src=v.dataset.src;if(!RMg)v.play().catch(()=>{});}else v.pause();}),{threshold:.3});gv.forEach(v=>o.observe(v));
+})();
 
 const DB=[["v17",65.8,60.3],["v16",64.4,59.1]],lo=55,hi=70,pc=v=>((v-lo)/(hi-lo)*100).toFixed(1)+"%";
 document.getElementById("db").innerHTML=DB.map(([n,a,b])=>`<div class="row"><b>${n}</b><div class="trk"><i style="left:${pc(b)};width:calc(${pc(a)} - ${pc(b)})"></i><em class="a" style="left:${pc(a)}"></em><span style="left:${pc(a)}">${a}%</span><em class="b" style="left:${pc(b)}"></em><span style="left:${pc(b)}">${b}%</span></div></div>`).join("");
