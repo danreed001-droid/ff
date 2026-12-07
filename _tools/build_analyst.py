@@ -4,6 +4,10 @@ s=open('portfolio/index.html',encoding='utf-8').read()
 def rep(a,b):
     global s
     assert s.count(a)==1,(s.count(a),a[:80]); s=s.replace(a,b)
+rep('<meta property="og:title" content="Dan T. · Paid Search Manager, Analyst &amp; Specialist">','<meta property="og:title" content="Dan T. · Business Analyst · BI · Reporting">')
+rep('<meta property="og:description" content="Live dashboards, Python tools for Google Ads and case studies from 15+ years in paid search. Click any demo and every filter works.">','<meta property="og:description" content="Live dashboards, tested automated reporting and Python tools that turn messy marketing and e-commerce data into decisions.">')
+rep('<meta property="og:url" content="https://danreed001-droid.github.io/ff/portfolio/">','<meta property="og:url" content="https://danreed001-droid.github.io/ff/portfolio/analyst.html">')
+rep('<meta property="og:image" content="https://danreed001-droid.github.io/ff/portfolio/img/og.jpg">','<meta property="og:image" content="https://danreed001-droid.github.io/ff/portfolio/img/og-analyst.jpg">')
 rep('<title>Dan T. | Paid Search Manager · Analyst · Specialist</title>','<title>Dan T. | Business Analyst · BI · Reporting</title>')
 rep('content="Dan T.: paid search manager, analyst and specialist. Google Ads, Microsoft Ads and Shopping, with live dashboards,','content="Dan T.: business analyst, BI and reporting analyst with a marketing and ecommerce background. Live dashboards,')
 rep('content="Dan T. portfolio: paid search, Google Ads PPC, SEM,','content="Dan T. portfolio: business analyst, business intelligence, reporting, KPI and variance analysis, paid search,')

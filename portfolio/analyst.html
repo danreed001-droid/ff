@@ -6,6 +6,15 @@
 <title>Dan T. | Business Analyst · BI · Reporting</title>
 <meta name="description" content="Dan T.: business analyst, BI and reporting analyst with a marketing and ecommerce background. Live dashboards, automated reporting and Python tools built with Claude and GitHub.">
 <meta name="claude:search" content="Dan T. portfolio: business analyst, business intelligence, reporting, KPI and variance analysis, paid search, marketing analytics, data visualisation dashboards, Python tools for search terms, negative keywords, ad headlines and bulk sheets, automated reporting with GitHub Actions">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Dan T. portfolio">
+<meta property="og:title" content="Dan T. · Business Analyst · BI · Reporting">
+<meta property="og:description" content="Live dashboards, tested automated reporting and Python tools that turn messy marketing and e-commerce data into decisions.">
+<meta property="og:url" content="https://danreed001-droid.github.io/ff/portfolio/analyst.html">
+<meta property="og:image" content="https://danreed001-droid.github.io/ff/portfolio/img/og-analyst.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="manifest" href="manifest.webmanifest">
 <script>if(!matchMedia("(prefers-reduced-motion: reduce)").matches)document.documentElement.classList.add("anim")</script>
 <meta name="theme-color" content="#0a1630">
@@ -315,6 +324,8 @@ html:not(.anim) .reel-track{overflow-x:auto}
 footer{margin-top:0;border-top:1px solid var(--line);padding:72px 0 60px;background:linear-gradient(180deg,var(--gwash),transparent 70%)}
 footer h2{font-size:clamp(2.2rem,6vw,4rem);margin-bottom:14px}
 footer p{color:var(--mute);max-width:56ch}
+.mail-line{margin-top:18px;font:600 1.05rem/1.4 "JetBrains Mono",monospace;color:var(--ink)!important}
+.mail-line a{color:var(--g);text-decoration:none;border-bottom:1px solid color-mix(in srgb,var(--g) 50%,transparent)}
 .fine{color:var(--mute);font-size:.8rem;margin-top:40px}
 
 .modes{display:inline-flex;gap:2px;border:1px solid var(--line);border-radius:11px;padding:3px;background:var(--panel);margin-bottom:24px}
@@ -779,7 +790,8 @@ footer p{color:var(--mute);max-width:56ch}
   <span class="eyebrow">Contact</span>
   <h2>Let's talk.</h2>
   <p>Open to Business Analyst, BI Analyst and Reporting Analyst roles. Happy to walk through any of this work, the dashboards or the Python tools in detail.</p>
-  <p style="margin-top:24px;display:flex;gap:10px;flex-wrap:wrap"><a class="btn pri" href="#dashboards">See the dashboards</a><a class="btn" href="#cases">Read the case studies</a></p>
+  <p class="mail-line">Email: <a class="mail" data-u="Lumen777" data-d="yahoo.com" data-s="Opportunity for Dan T.">Lumen777 [at] yahoo.com</a></p>
+  <p style="margin-top:20px;display:flex;gap:10px;flex-wrap:wrap"><a class="btn pri mail" data-u="Lumen777" data-d="yahoo.com" data-s="Opportunity for Dan T."><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg>Email me</a><a class="btn mail" data-u="Lumen777" data-d="yahoo.com" data-s="Résumé request" data-b="Hi Dan, could you send your résumé? I'm hiring for: ">Request my résumé</a><a class="btn" href="#dashboards">See the dashboards</a></p>
   <p class="fine">Client dashboards are shown on generated sample data; site, vendor and product names in them are illustrative. Backtest figures are backtests, not live results.</p>
 </div></footer>
 
@@ -790,6 +802,9 @@ const tb=document.getElementById("theme");
 try{const t=localStorage.getItem("dt-theme");if(t)root.dataset.theme=t;}catch(e){}
 tb.addEventListener("click",()=>{const cur=root.dataset.theme||"dark",nx=cur==="dark"?"light":"dark";root.dataset.theme=nx;try{localStorage.setItem("dt-theme",nx)}catch(e){}});
 
+
+/* email links: address assembled at runtime */
+document.querySelectorAll("a.mail").forEach(a=>{const e=a.dataset.u+"@"+a.dataset.d;let q="?subject="+encodeURIComponent(a.dataset.s||"");if(a.dataset.b)q+="&body="+encodeURIComponent(a.dataset.b);a.href="mailto:"+e+q;if(a.classList.contains("btn")===false)a.textContent=e;});
 
 /* section menu: highlight the section in view, colour the progress bar */
 (()=>{const nav=document.querySelector("nav.top"),box=document.getElementById("secnav");if(!nav||!box)return;

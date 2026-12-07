@@ -2,6 +2,10 @@
 import re
 s=open('portfolio/index.html',encoding='utf-8').read()
 R=[
+('<meta property="og:title" content="Dan T. · Paid Search Manager, Analyst &amp; Specialist">','<meta property="og:title" content="Dan T. · Online Marketing Manager, Analyst &amp; Specialist">'),
+('<meta property="og:description" content="Live dashboards, Python tools for Google Ads and case studies from 15+ years in paid search. Click any demo and every filter works.">','<meta property="og:description" content="Live dashboards, Python and AI tools and case studies across search, shopping and social, from 15+ years in online marketing.">'),
+('<meta property="og:url" content="https://danreed001-droid.github.io/ff/portfolio/">','<meta property="og:url" content="https://danreed001-droid.github.io/ff/portfolio/online.html">'),
+('<meta property="og:image" content="https://danreed001-droid.github.io/ff/portfolio/img/og.jpg">','<meta property="og:image" content="https://danreed001-droid.github.io/ff/portfolio/img/og-online.jpg">'),
 ('<title>Dan T. | Paid Search Manager · Analyst · Specialist</title>','<title>Dan T. | Online Marketing Manager · Analyst · Specialist</title>'),
 ('content="Dan T.: paid search manager, analyst and specialist. Google Ads, Microsoft Ads and Shopping, with live dashboards,','content="Dan T.: online marketing manager, analyst and specialist. Search, shopping and social campaigns, with live dashboards,'),
 ('content="Dan T. portfolio: paid search, Google Ads PPC, SEM,','content="Dan T. portfolio: online marketing, digital marketing, Google Ads, SEM, paid social,'),
