@@ -6,7 +6,7 @@ R=[
 ('content="Dan T.: paid search manager, analyst and specialist. Google Ads, Microsoft Ads and Shopping, with live dashboards,','content="Dan T.: online marketing manager, analyst and specialist. Search, shopping and social campaigns, with live dashboards,'),
 ('content="Dan T. portfolio: paid search, Google Ads PPC, SEM,','content="Dan T. portfolio: online marketing, digital marketing, Google Ads, SEM, paid social,'),
 ('aria-label="Search box: paid search manager, analyst or specialist"','aria-label="Search box: online marketing manager, analyst or specialist"'),
-('data-q=\'["paid search manager","paid search analyst","paid search specialist"]\'>paid search manager · analyst · specialist</span>','data-q=\'["online marketing manager","online marketing analyst","online marketing specialist"]\'>online marketing manager · analyst · specialist</span>'),
+('data-q=\'["paid search manager","paid search analyst","paid search specialist","marketing manager"]\'>paid search manager · analyst · specialist</span>','data-q=\'["online marketing manager","online marketing analyst","online marketing specialist","marketing manager"]\'>online marketing manager · analyst · specialist</span>'),
 ('· Dan T. · Paid search manager · analyst · specialist</span>','· Dan T. · Online marketing manager · analyst · specialist</span>'),
 ('<p class="desc">Paid search manager, analyst and specialist. I run and report on Google Ads, Microsoft Ads and Shopping campaigns,','<p class="desc">Online marketing manager, analyst and specialist. I plan, run and measure search, shopping and social campaigns,'),
 ('<span>Google Ads &amp; Microsoft Ads</span><span>Search-term mining</span>','<span>Search, shopping &amp; social</span><span>Campaign testing</span>'),
