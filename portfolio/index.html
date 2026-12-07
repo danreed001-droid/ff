@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Dan T. | Paid Search &amp; Marketing Analytics</title>
-<meta name="description" content="Dan T.: paid search, SEM and marketing analytics. Dashboards, automated reporting and Python tools for Google Ads, built with Claude and GitHub.">
+<title>Dan T. | Paid Search Manager · Analyst · Specialist</title>
+<meta name="description" content="Dan T.: paid search manager, analyst and specialist. Google Ads, Microsoft Ads and Shopping, with live dashboards, automated reporting and Python tools built with Claude and GitHub.">
 <meta name="claude:search" content="Dan T. portfolio: paid search, Google Ads PPC, SEM, marketing analytics, data visualisation dashboards, Python tools for search terms, negative keywords, ad headlines and bulk sheets, automated reporting with GitHub Actions">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#0a1630">
@@ -95,7 +95,20 @@ nav.top .wrap{display:flex;align-items:center;gap:20px;height:62px}
 .sitelinks a:hover{border-color:var(--g)}
 .sitelinks b{display:block;color:var(--g);font-family:"Space Grotesk",sans-serif;font-size:1rem;margin-bottom:2px}
 .sitelinks small{color:var(--mute);font-size:.8rem;line-height:1.35;display:block}
-.roles{display:flex;flex-wrap:wrap;gap:8px;margin-top:22px}
+.roles{display:flex;flex-wrap:wrap;gap:8px;margin-top:22px;align-items:center}
+.roles .open{font:600 .7rem/1 "JetBrains Mono",monospace;letter-spacing:.14em;text-transform:uppercase;color:var(--mute);margin-right:4px}
+.fit{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.fit article{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:24px;display:flex;flex-direction:column;box-shadow:var(--shadow);position:relative;overflow:hidden}
+.fit article::before{content:"";position:absolute;inset:0 0 auto 0;height:3px;background:var(--g)}
+.fit .seat{font:600 .7rem/1 "JetBrains Mono",monospace;letter-spacing:.14em;text-transform:uppercase;color:var(--g);margin-bottom:10px}
+.fit h3{font-size:1.2rem;margin-bottom:14px}
+.fit ul{list-style:none;margin:0 0 18px;padding:0;display:grid;gap:10px}
+.fit li{color:var(--mute);font-size:.92rem;padding-left:18px;position:relative;line-height:1.45}
+.fit li::before{content:"→";position:absolute;left:0;color:var(--g);font-weight:700}
+.fit li b{color:var(--ink);font-weight:600}
+.fit .go{margin-top:auto;display:flex;gap:8px;flex-wrap:wrap}
+.fit .go a{font:600 .8rem/1 Inter,sans-serif;text-decoration:none;padding:8px 11px;border-radius:8px;border:1px solid var(--line);color:var(--ink)}
+.fit .go a:hover{border-color:var(--g)}
 .stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1px;background:var(--line);border:1px solid var(--line);border-radius:var(--r);overflow:hidden;margin-top:28px}
 .stats div{background:var(--panel);padding:18px 20px}
 .stats b{display:block;font:700 clamp(1.5rem,3.4vw,2.2rem)/1 "Space Grotesk",sans-serif;color:var(--ink)}
@@ -261,6 +274,7 @@ footer p{color:var(--mute);max-width:56ch}
   .case.flip > :first-child{order:0}
   .viewer{grid-template-columns:1fr}
   .dgrid{grid-template-columns:1fr}
+  .fit{grid-template-columns:1fr}
   .dgrid.sm{grid-template-columns:repeat(2,minmax(0,1fr))}
   .tabs{flex-direction:row;overflow-x:auto;padding-bottom:6px}
   .tabs .grp{display:none}
@@ -310,16 +324,16 @@ footer p{color:var(--mute);max-width:56ch}
 
 <header class="hero" id="top"><div class="wrap">
   <div class="serp">
-    <div class="search" role="img" aria-label="Search box: paid search analyst who builds dashboards and python tools">
+    <div class="search" role="img" aria-label="Search box: paid search manager, analyst or specialist">
       <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
-      <span id="q">paid search analyst who builds dashboards and python tools</span>
+      <span id="q" data-q='["paid search manager","paid search analyst","paid search specialist"]'>paid search manager · analyst · specialist</span>
     </div>
     <div class="meta-line mono">About 1 result (0.27 seconds) · Top match</div>
 
     <article class="result">
-      <div class="spons"><span class="fav">DT</span><span><b>Sponsored</b> · Dan T. · Paid search &amp; marketing analytics</span></div>
+      <div class="spons"><span class="fav">DT</span><span><b>Sponsored</b> · Dan T. · Paid search manager · analyst · specialist</span></div>
       <h1>Dan T. <span>turns ad spend and messy data into decisions people act on.</span></h1>
-      <p class="desc">Paid search and marketing analyst. I build my own dashboards, automated reports and Python tools with Claude and GitHub, so the numbers are ready before the meeting and every one can be traced back to its source.</p>
+      <p class="desc">Paid search manager, analyst and specialist. I run and report on Google Ads, Microsoft Ads and Shopping campaigns, and I build my own dashboards, automated reports and Python tools with Claude and GitHub, so the numbers are ready before the meeting and every one can be traced back to its source.</p>
       <div class="callouts"><span>Google Ads &amp; Microsoft Ads</span><span>Search-term mining</span><span>Dashboards that recompute live</span><span>Python automation</span></div>
       <div class="sitelinks">
         <a href="#dashboards"><b>Dashboards</b><small>4 dashboards in motion, 13 screens</small></a>
@@ -328,7 +342,7 @@ footer p{color:var(--mute);max-width:56ch}
         <a href="#contact"><b>Contact</b><small>Open to new roles</small></a>
       </div>
     </article>
-    <div class="roles"><span class="chip g">Google Ads / PPC</span><span class="chip g">Search engine marketing</span><span class="chip g">Data analysis</span><span class="chip g">Data visualisation</span></div>
+    <div class="roles"><span class="open">Open to</span><span class="chip g">Paid Search Manager</span><span class="chip g">Paid Search Analyst</span><span class="chip g">Paid Search Specialist</span><span class="chip">Google Ads / PPC / SEM</span></div>
   </div>
 
   <div class="stats">
@@ -340,6 +354,45 @@ footer p{color:var(--mute);max-width:56ch}
 </div></header>
 
 <main>
+<section id="fit"><div class="wrap">
+  <div class="sec-head">
+    <div><span class="eyebrow">The fit</span><h2>Manager, analyst or specialist: the proof for each</h2></div>
+    <p>Three ways I can help your team, each backed by work further down this page.</p>
+  </div>
+  <div class="fit">
+    <article>
+      <span class="seat">Manager</span>
+      <h3>Owns the budget and the weekly call</h3>
+      <ul>
+        <li><b>Hourly pacing</b> against the same day last year, so overspend is caught the same day, not next week</li>
+        <li><b>A ranked Monday watch list</b>: which segment moved, how much money is at stake, what to check first</li>
+        <li><b>A 90-day plan</b> with a weekly scorecard and simple test-and-cut rules for the ads</li>
+      </ul>
+      <div class="go"><a href="#dashboards">Dashboards</a><a href="#cases">Case studies</a></div>
+    </article>
+    <article>
+      <span class="seat">Analyst</span>
+      <h3>Finds what moved, and why</h3>
+      <ul>
+        <li><b>Live dashboards</b> where every filter recomputes revenue, margin, ROAS and CPC in the browser</li>
+        <li><b>Peer-relative flags</b>, so one site-wide swing is reported once, not twenty times</li>
+        <li><b>Caught and published a correction</b> to my own numbers, with the before and after</li>
+      </ul>
+      <div class="go"><a href="#dashboards">Dashboards</a><a href="#cases">Case studies</a></div>
+    </article>
+    <article>
+      <span class="seat">Specialist</span>
+      <h3>Hands-on in the accounts</h3>
+      <ul>
+        <li><b>Search-term mining</b> and a negative keyword finder that cuts waste without blocking good traffic</li>
+        <li><b>Ad headlines</b> written to the character limits, and <b>bulk campaign builds</b> from a product feed</li>
+        <li><b>Google Ads, Microsoft Ads and Shopping</b>: non-brand vs brand, CSE, segments and vendors</li>
+      </ul>
+      <div class="go"><a href="#tools">Python tools</a><a href="#skills">Skills</a></div>
+    </article>
+  </div>
+</div></section>
+
 <section id="dashboards"><div class="wrap">
   <div class="sec-head">
     <div><span class="eyebrow">Dashboards</span><h2>Built by me, used every week</h2></div>
@@ -630,7 +683,7 @@ footer p{color:var(--mute);max-width:56ch}
 <footer id="contact"><div class="wrap">
   <span class="eyebrow">Contact</span>
   <h2>Let's talk.</h2>
-  <p>Open to paid search, SEM, marketing analytics and data visualisation roles. Happy to walk through any of this work, the dashboards or the Python tools in detail.</p>
+  <p>Open to Paid Search Manager, Analyst and Specialist roles. Happy to walk through any of this work, the dashboards or the Python tools in detail.</p>
   <p style="margin-top:24px;display:flex;gap:10px;flex-wrap:wrap"><a class="btn pri" href="https://github.com/danreed001-droid" target="_blank" rel="noopener">GitHub ↗</a><a class="btn" href="#dashboards">See the dashboards</a></p>
   <p class="fine">Client dashboards are shown on generated sample data; site, vendor and product names in them are illustrative. Backtest figures are backtests, not live results.</p>
 </div></footer>
@@ -644,7 +697,11 @@ tb.addEventListener("click",()=>{const cur=root.dataset.theme||"dark",nx=cur==="
 
 const reduce=matchMedia("(prefers-reduced-motion: reduce)").matches;
 const q=document.getElementById("q"),full=q.textContent;
-if(!reduce){q.textContent="";let i=0;const t=setInterval(()=>{q.textContent=full.slice(0,++i);if(i>=full.length)clearInterval(t);},38);}
+if(!reduce){const Q=JSON.parse(q.dataset.q);let k=0;q.textContent="";const wait=ms=>new Promise(r=>setTimeout(r,ms));
+  (async()=>{for(;;){const nx=Q[k%Q.length];let cur=q.textContent,p=0;while(p<cur.length&&cur[p]===nx[p])p++;
+    while(q.textContent.length>p){q.textContent=q.textContent.slice(0,-1);await wait(28);}
+    while(q.textContent.length<nx.length){q.textContent=nx.slice(0,q.textContent.length+1);await wait(55);}
+    await wait(1700);k++;}})();}
 
 if(!reduce&&"IntersectionObserver" in window){
   const io=new IntersectionObserver(es=>es.forEach(e=>{if(!e.isIntersecting)return;io.unobserve(e.target);const el=e.target,end=+el.dataset.count,t0=performance.now();
